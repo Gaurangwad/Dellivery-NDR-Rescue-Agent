@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ndr
+          POSTGRES_PASSWORD: ndr
+          POSTGRES_DB: ndr
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ndr" --health-interval 2s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - name: Lint (ruff)
+        run: |
+          ruff check app tests scripts
+          ruff format --check app tests scripts
+      - name: Type check (mypy, strict on app/)
+        run: mypy
+      - name: Migrations apply on Postgres and match the models
+        env:
+          DATABASE_URL: postgresql+asyncpg://ndr:ndr@localhost:5432/ndr
+        run: |
+          alembic upgrade head
+          alembic check
+      - name: Tests (incl. chaos)
+        run: pytest -q
