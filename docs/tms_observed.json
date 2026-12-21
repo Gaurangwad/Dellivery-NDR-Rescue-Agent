@@ -1,0 +1,7746 @@
+{
+ "facts": {
+  "tenant_response_keys": [
+   "api_key",
+   "ndr_events",
+   "tenant_id"
+  ],
+  "ndr_list_keys": [
+   "data",
+   "next_page",
+   "page",
+   "per_page",
+   "total"
+  ],
+  "walked_events": 2000,
+  "reason_codes": {
+   "CUSTOMER_NOT_REACHABLE": 757,
+   "ADDRESS_ISSUE": 462,
+   "FUTURE_DELIVERY_REQUESTED": 270,
+   "CUSTOMER_REFUSED": 266,
+   "COD_NOT_READY": 245
+  },
+  "preferred_language": {
+   "hi": 675,
+   "None": 613,
+   "en": 452,
+   "ta": 260
+  },
+  "brands": {
+   "The Souled Store": 232,
+   "Bombay Shaving Co": 215,
+   "boAt": 201,
+   "Lenskart Lite": 201,
+   "Sugar Cosmetics": 200,
+   "Snitch": 199,
+   "Wakefit": 198,
+   "Bewakoof": 196,
+   "Plum": 194,
+   "Mamaearth": 164
+  },
+  "payment_mode": {
+   "COD": 2000
+  },
+  "attempt_no": {
+   "2": 1015,
+   "1": 985
+  },
+  "remarks_by_reason": {
+   "CUSTOMER_NOT_REACHABLE": [
+    "Phone switched off, no answer at door"
+   ],
+   "COD_NOT_READY": [
+    "Customer did not have cash"
+   ],
+   "CUSTOMER_REFUSED": [
+    "Customer says not ordered",
+    "Refused at door"
+   ],
+   "FUTURE_DELIVERY_REQUESTED": [
+    "Customer asked to come later"
+   ],
+   "ADDRESS_ISSUE": [
+    "Address incomplete, house number missing",
+    "Could not locate, landmark needed",
+    "Pincode mismatch"
+   ]
+  },
+  "unique_awbs": 2000,
+  "unique_ndr_ids": 2000,
+  "sandbox_created": {
+   "CUSTOMER_NOT_REACHABLE": "DLVS2022811B",
+   "COD_NOT_READY": "DLVS41AE3055",
+   "CUSTOMER_REFUSED": "DLVS934C662F",
+   "FUTURE_DELIVERY_REQUESTED": "DLVS3C43215C",
+   "ADDRESS_ISSUE": "DLVSC2C366A9"
+  },
+  "seed_pincodes_count": 790,
+  "ist_today": "2026-12-21",
+  "shipment_after_reattempts": {
+   "awb": "DLVS2022811B",
+   "brand": "Wakefit",
+   "status": "REATTEMPT_SCHEDULED",
+   "payment_mode": "COD",
+   "cod_amount": 399,
+   "address": {
+    "line1": "108, Civil Lines",
+    "city": "Mumbai",
+    "pincode": "400013"
+   },
+   "next_attempt": {
+    "date": "2026-12-21",
+    "slot": "morning"
+   },
+   "opted_out": false,
+   "timeline": [
+    {
+     "at": "2026-12-21T15:17:25.057Z",
+     "event": "DELIVERY_FAILED",
+     "detail": "CUSTOMER_NOT_REACHABLE"
+    },
+    {
+     "at": "2026-12-21T15:18:47.661Z",
+     "event": "REATTEMPT_SCHEDULED",
+     "detail": "2026-12-24 evening"
+    },
+    {
+     "at": "2026-12-21T15:18:50.090Z",
+     "event": "REATTEMPT_SCHEDULED",
+     "detail": "2026-12-21 morning: customer asked"
+    },
+    {
+     "at": "2026-12-21T15:18:52.519Z",
+     "event": "REATTEMPT_SCHEDULED",
+     "detail": "2026-12-21 morning: customer asked"
+    }
+   ]
+  },
+  "idem_first": {
+   "awb": "DLVSFD8E5EF5",
+   "status": "REATTEMPT_SCHEDULED",
+   "next_attempt": {
+    "date": "2026-12-24",
+    "slot": "afternoon"
+   },
+   "address": {
+    "line1": "108, Civil Lines",
+    "city": "Mumbai",
+    "pincode": "400013"
+   },
+   "payment_mode": "COD",
+   "payment_link": null,
+   "opted_out": false
+  },
+  "idem_replay_same": {
+   "awb": "DLVSFD8E5EF5",
+   "status": "REATTEMPT_SCHEDULED",
+   "next_attempt": {
+    "date": "2026-12-24",
+    "slot": "afternoon"
+   },
+   "address": {
+    "line1": "108, Civil Lines",
+    "city": "Mumbai",
+    "pincode": "400013"
+   },
+   "payment_mode": "COD",
+   "payment_link": null,
+   "opted_out": false
+  },
+  "idem_replay_identical": true,
+  "idem_replay_diff_body": {
+   "awb": "DLVSFD8E5EF5",
+   "status": "REATTEMPT_SCHEDULED",
+   "next_attempt": {
+    "date": "2026-12-24",
+    "slot": "afternoon"
+   },
+   "address": {
+    "line1": "108, Civil Lines",
+    "city": "Mumbai",
+    "pincode": "400013"
+   },
+   "payment_mode": "COD",
+   "payment_link": null,
+   "opted_out": false
+  },
+  "idem_other_awb": {
+   "awb": "DLVSFD8E5EF5",
+   "status": "REATTEMPT_SCHEDULED",
+   "next_attempt": {
+    "date": "2026-12-24",
+    "slot": "afternoon"
+   },
+   "address": {
+    "line1": "108, Civil Lines",
+    "city": "Mumbai",
+    "pincode": "400013"
+   },
+   "payment_mode": "COD",
+   "payment_link": null,
+   "opted_out": false
+  },
+  "shipment_after_idem": {
+   "awb": "DLVSFD8E5EF5",
+   "brand": "Wakefit",
+   "status": "REATTEMPT_SCHEDULED",
+   "payment_mode": "COD",
+   "cod_amount": 399,
+   "address": {
+    "line1": "108, Civil Lines",
+    "city": "Mumbai",
+    "pincode": "400013"
+   },
+   "next_attempt": {
+    "date": "2026-12-24",
+    "slot": "afternoon"
+   },
+   "opted_out": false,
+   "timeline": [
+    {
+     "at": "2026-12-21T15:17:42.072Z",
+     "event": "DELIVERY_FAILED",
+     "detail": "CUSTOMER_NOT_REACHABLE"
+    },
+    {
+     "at": "2026-12-21T15:19:02.266Z",
+     "event": "REATTEMPT_SCHEDULED",
+     "detail": "2026-12-24 afternoon: idem test"
+    }
+   ]
+  },
+  "shipment_after_address": {
+   "awb": "DLVS41AE3055",
+   "brand": "Wakefit",
+   "status": "NDR",
+   "payment_mode": "COD",
+   "cod_amount": 399,
+   "address": {
+    "line1": "108, Civil Lines",
+    "city": "Mumbai",
+    "pincode": "400013"
+   },
+   "next_attempt": null,
+   "opted_out": false,
+   "timeline": [
+    {
+     "at": "2026-12-21T15:17:27.488Z",
+     "event": "DELIVERY_FAILED",
+     "detail": "COD_NOT_READY"
+    }
+   ]
+  },
+  "shipment_after_payment": {
+   "awb": "DLVS934C662F",
+   "brand": "Wakefit",
+   "status": "NDR",
+   "payment_mode": "PREPAID_PENDING",
+   "cod_amount": 399,
+   "address": {
+    "line1": "108, Civil Lines",
+    "city": "Mumbai",
+    "pincode": "400013"
+   },
+   "next_attempt": null,
+   "opted_out": false,
+   "timeline": [
+    {
+     "at": "2026-12-21T15:17:29.916Z",
+     "event": "DELIVERY_FAILED",
+     "detail": "CUSTOMER_REFUSED"
+    },
+    {
+     "at": "2026-12-21T15:19:41.152Z",
+     "event": "PAYMENT_LINK_SENT",
+     "detail": "https://pay.dellivery.example/DLVS934C662F"
+    },
+    {
+     "at": "2026-12-21T15:19:43.579Z",
+     "event": "PAYMENT_LINK_SENT",
+     "detail": "https://pay.dellivery.example/DLVS934C662F"
+    }
+   ],
+   "payment_link": "https://pay.dellivery.example/DLVS934C662F"
+  },
+  "shipment_after_rto": {
+   "awb": "DLVS3C43215C",
+   "brand": "Wakefit",
+   "status": "REATTEMPT_SCHEDULED",
+   "payment_mode": "COD",
+   "cod_amount": 399,
+   "address": {
+    "line1": "108, Civil Lines",
+    "city": "Mumbai",
+    "pincode": "400013"
+   },
+   "next_attempt": {
+    "date": "2026-12-24",
+    "slot": "morning"
+   },
+   "opted_out": false,
+   "timeline": [
+    {
+     "at": "2026-12-21T15:17:32.346Z",
+     "event": "DELIVERY_FAILED",
+     "detail": "FUTURE_DELIVERY_REQUESTED"
+    },
+    {
+     "at": "2026-12-21T15:19:48.459Z",
+     "event": "RTO_CONFIRMED",
+     "detail": ""
+    },
+    {
+     "at": "2026-12-21T15:19:50.888Z",
+     "event": "RTO_CONFIRMED",
+     "detail": "customer denied ordering"
+    },
+    {
+     "at": "2026-12-21T15:19:53.316Z",
+     "event": "RTO_CONFIRMED",
+     "detail": "customer denied ordering"
+    },
+    {
+     "at": "2026-12-21T15:19:55.761Z",
+     "event": "REATTEMPT_SCHEDULED",
+     "detail": "2026-12-24 morning"
+    }
+   ]
+  },
+  "shipment_after_optout": {
+   "awb": "DLVSC2C366A9",
+   "brand": "Wakefit",
+   "status": "NDR",
+   "payment_mode": "COD",
+   "cod_amount": 399,
+   "address": {
+    "line1": "108, Civil Lines",
+    "city": "Mumbai",
+    "pincode": "400013"
+   },
+   "next_attempt": null,
+   "opted_out": true,
+   "timeline": [
+    {
+     "at": "2026-12-21T15:17:34.774Z",
+     "event": "DELIVERY_FAILED",
+     "detail": "ADDRESS_ISSUE"
+    },
+    {
+     "at": "2026-12-21T15:20:03.062Z",
+     "event": "CUSTOMER_OPTED_OUT",
+     "detail": ""
+    },
+    {
+     "at": "2026-12-21T15:20:05.491Z",
+     "event": "CUSTOMER_OPTED_OUT",
+     "detail": ""
+    }
+   ]
+  },
+  "first_429_at_request": 21,
+  "429_headers": {
+   "content-type": "application/json",
+   "transfer-encoding": "chunked",
+   "connection": "keep-alive",
+   "retry-after": "37",
+   "date": "Mon, 21 Dec 2026 15:20:23 GMT",
+   "x-cache": "Error from cloudfront",
+   "via": "1.1 6cbb5ab0cde2993e0fb6176991d8fd62.cloudfront.net (CloudFront)",
+   "x-amz-cf-pop": "BLR50-P3",
+   "x-amz-cf-id": "ytT6rXPsdp5Ovs1iv_bhjlU7aivLROMo-TQFyX21IfBDvtsDpDIJ8Q=="
+  },
+  "429_body": {
+   "error": {
+    "code": "RATE_LIMITED",
+    "message": "Too many requests"
+   }
+  },
+  "status_counts": {
+   "201": 10,
+   "401": 2,
+   "200": 111,
+   "500": 7,
+   "404": 4,
+   "422": 12,
+   "400": 1,
+   "409": 1,
+   "429": 1
+  }
+ },
+ "records": [
+  {
+   "label": "create tenant",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/sandbox/tenants",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "name": "probe-cbd2a1"
+   },
+   "latency_ms": 141,
+   "ts_ist": "2026-12-21T20:45:13+05:30",
+   "status": 201,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "tenant_id": "t95b882e8",
+    "api_key": "tms_…(redacted)",
+    "ndr_events": 2000
+   }
+  },
+  {
+   "label": "create tenant: empty body",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/sandbox/tenants",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {},
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:45:15+05:30",
+   "status": 201,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "tenant_id": "t7ee62b4b",
+    "api_key": "tms_…(redacted)",
+    "ndr_events": 2000
+   }
+  },
+  {
+   "label": "bad key",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 16,
+   "ts_ist": "2026-12-21T20:45:18+05:30",
+   "status": 401,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "UNAUTHORIZED",
+     "message": "Missing or invalid API key"
+    }
+   }
+  },
+  {
+   "label": "no auth header",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:45:20+05:30",
+   "status": 401,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "UNAUTHORIZED",
+     "message": "Missing or invalid API key"
+    }
+   }
+  },
+  {
+   "label": "default page (no params)",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 62,
+   "ts_ist": "2026-12-21T20:45:23+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDR95B800001",
+      "awb": "DLV95B8100000",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:41:26.579Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Kavya Sharma",
+       "phone": "9167021521",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800002",
+      "awb": "DLV95B8100001",
+      "brand": "Plum",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:12:12.083Z",
+      "payment_mode": "COD",
+      "cod_amount": 749,
+      "customer": {
+       "name": "Sneha Yadav",
+       "phone": "9215336851",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "332, Gandhi Nagar",
+       "city": "Delhi",
+       "pincode": "110033"
+      },
+      "items": [
+       {
+        "sku": "SKU1376",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800003",
+      "awb": "DLV95B8100002",
+      "brand": "boAt",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-18T21:35:24.226Z",
+      "payment_mode": "COD",
+      "cod_amount": 649,
+      "customer": {
+       "name": "Karthik Pillai",
+       "phone": "9358647758",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "247, Sector 12",
+       "city": "Mumbai",
+       "pincode": "400012"
+      },
+      "items": [
+       {
+        "sku": "SKU9087",
+        "name": "Trimmer",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800004",
+      "awb": "DLV95B8100003",
+      "brand": "Sugar Cosmetics",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-20T23:05:08.673Z",
+      "payment_mode": "COD",
+      "cod_amount": 999,
+      "customer": {
+       "name": "Kavya Rao",
+       "phone": "9260626269",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "46, Indiranagar 2nd Stage",
+       "city": "Delhi",
+       "pincode": "110014"
+      },
+      "items": [
+       {
+        "sku": "SKU6152",
+        "name": "Wireless earbuds",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800005",
+      "awb": "DLV95B8100004",
+      "brand": "Mamaearth",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-19T14:30:00.685Z",
+      "payment_mode": "COD",
+      "cod_amount": 999,
+      "customer": {
+       "name": "Kavya Krishnan",
+       "phone": "9412983058",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "218, Gandhi Nagar",
+       "city": "Bengaluru",
+       "pincode": "560076"
+      },
+      "items": [
+       {
+        "sku": "SKU7208",
+        "name": "Pillow",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800006",
+      "awb": "DLV95B8100005",
+      "brand": "Bewakoof",
+      "reason_code": "COD_NOT_READY",
+      "courier_remark": "Customer did not have cash",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-19T23:00:35.784Z",
+      "payment_mode": "COD",
+      "cod_amount": 549,
+      "customer": {
+       "name": "Lakshmi Pillai",
+       "phone": "9238802291",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "242, Anna Salai",
+       "city": "Jaipur",
+       "pincode": "302018"
+      },
+      "items": [
+       {
+        "sku": "SKU5969",
+        "name": "Trimmer",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800007",
+      "awb": "DLV95B8100006",
+      "brand": "Lenskart Lite",
+      "reason_code": "CUSTOMER_REFUSED",
+      "courier_remark": "Refused at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-19T08:55:23.214Z",
+      "payment_mode": "COD",
+      "cod_amount": 649,
+      "customer": {
+       "name": "Suresh Nair",
+       "phone": "9281426063",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "364, Indiranagar 2nd Stage",
+       "city": "Pune",
+       "pincode": "411083"
+      },
+      "items": [
+       {
+        "sku": "SKU8027",
+        "name": "Wireless earbuds",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800008",
+      "awb": "DLV95B8100007",
+      "brand": "Lenskart Lite",
+      "reason_code": "FUTURE_DELIVERY_REQUESTED",
+      "courier_remark": "Customer asked to come later",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-19T10:03:12.184Z",
+      "payment_mode": "COD",
+      "cod_amount": 1649,
+      "customer": {
+       "name": "Vikram Gupta",
+       "phone": "9741460717",
+       "preferred_language": "ta"
+      },
+      "address": {
+       "line1": "36, Gandhi Nagar",
+       "city": "Coimbatore",
+       "pincode": "641080"
+      },
+      "items": [
+       {
+        "sku": "SKU4291",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800009",
+      "awb": "DLV95B8100008",
+      "brand": "Bombay Shaving Co",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-21T10:35:41.593Z",
+      "payment_mode": "COD",
+      "cod_amount": 1149,
+      "customer": {
+       "name": "Ganesh Reddy",
+       "phone": "9604141179",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "65, Sector 12",
+       "city": "Pune",
+       "pincode": "411047"
+      },
+      "items": [
+       {
+        "sku": "SKU8258",
+        "name": "Cotton T-shirt",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800010",
+      "awb": "DLV95B8100009",
+      "brand": "boAt",
+      "reason_code": "CUSTOMER_REFUSED",
+      "courier_remark": "Customer says not ordered",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-18T07:54:15.949Z",
+      "payment_mode": "COD",
+      "cod_amount": 349,
+      "customer": {
+       "name": "Priya Pillai",
+       "phone": "9307819881",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "316, Station Road",
+       "city": "Lucknow",
+       "pincode": "226087"
+      },
+      "items": [
+       {
+        "sku": "SKU7074",
+        "name": "Face wash",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800011",
+      "awb": "DLV95B8100010",
+      "brand": "Plum",
+      "reason_code": "COD_NOT_READY",
+      "courier_remark": "Customer did not have cash",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T19:22:22.123Z",
+      "payment_mode": "COD",
+      "cod_amount": 899,
+      "customer": {
+       "name": "Vikram Yadav",
+       "phone": "9841072443",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "49, Anna Salai",
+       "city": "Hyderabad",
+       "pincode": "500054"
+      },
+      "items": [
+       {
+        "sku": "SKU2902",
+        "name": "Face wash",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800012",
+      "awb": "DLV95B8100011",
+      "brand": "Sugar Cosmetics",
+      "reason_code": "FUTURE_DELIVERY_REQUESTED",
+      "courier_remark": "Customer asked to come later",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-20T02:55:00.287Z",
+      "payment_mode": "COD",
+      "cod_amount": 299,
+      "customer": {
+       "name": "Imran Rao",
+       "phone": "9784761324",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "352, Anna Salai",
+       "city": "Pune",
+       "pincode": "411078"
+      },
+      "items": [
+       {
+        "sku": "SKU6533",
+        "name": "Cotton T-shirt",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800013",
+      "awb": "DLV95B8100012",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_REFUSED",
+      "courier_remark": "Customer says not ordered",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-20T04:16:18.197Z",
+      "payment_mode": "COD",
+      "cod_amount": 1499,
+      "customer": {
+       "name": "Pooja Iyer",
+       "phone": "9061969243",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "69, Anna Salai",
+       "city": "Hyderabad",
+       "pincode": "500037"
+      },
+      "items": [
+       {
+        "sku": "SKU9000",
+        "name": "Pillow",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800014",
+      "awb": "DLV95B8100013",
+      "brand": "Sugar Cosmetics",
+      "reason_code": "ADDRESS_ISSUE",
+      "courier_remark": "Address incomplete, house number missing",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-19T08:10:17.940Z",
+      "payment_mode": "COD",
+      "cod_amount": 349,
+      "customer": {
+       "name": "Ganesh Reddy",
+       "phone": "9934688443",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "200, Gandhi Nagar",
+       "city": "Hyderabad",
+       "pincode": "500090"
+      },
+      "items": [
+       {
+        "sku": "SKU8984",
+        "name": "Pillow",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800015",
+      "awb": "DLV95B8100014",
+      "brand": "boAt",
+      "reason_code": "FUTURE_DELIVERY_REQUESTED",
+      "courier_remark": "Customer asked to come later",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-20T12:01:02.840Z",
+      "payment_mode": "COD",
+      "cod_amount": 1199,
+      "customer": {
+       "name": "Rahul Singh",
+       "phone": "9619178743",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "229, Sector 12",
+       "city": "Chennai",
+       "pincode": "600018"
+      },
+      "items": [
+       {
+        "sku": "SKU2031",
+        "name": "Face wash",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800016",
+      "awb": "DLV95B8100015",
+      "brand": "Bombay Shaving Co",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-17T00:08:49.221Z",
+      "payment_mode": "COD",
+      "cod_amount": 949,
+      "customer": {
+       "name": "Pooja Sharma",
+       "phone": "9676579125",
+       "preferred_language": "ta"
+      },
+      "address": {
+       "line1": "310, Sector 12",
+       "city": "Chennai",
+       "pincode": "600096"
+      },
+      "items": [
+       {
+        "sku": "SKU3040",
+        "name": "Trimmer",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800017",
+      "awb": "DLV95B8100016",
+      "brand": "Plum",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-19T17:27:44.217Z",
+      "payment_mode": "COD",
+      "cod_amount": 1249,
+      "customer": {
+       "name": "Ganesh Reddy",
+       "phone": "9408405242",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "374, Gandhi Nagar",
+       "city": "Chennai",
+       "pincode": "600066"
+      },
+      "items": [
+       {
+        "sku": "SKU7717",
+        "name": "Wireless earbuds",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800018",
+      "awb": "DLV95B8100017",
+      "brand": "Snitch",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-21T01:47:11.896Z",
+      "payment_mode": "COD",
+      "cod_amount": 949,
+      "customer": {
+       "name": "Sneha Rao",
+       "phone": "9666897381",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "243, Gandhi Nagar",
+       "city": "Lucknow",
+       "pincode": "226069"
+      },
+      "items": [
+       {
+        "sku": "SKU1438",
+        "name": "Cotton T-shirt",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800019",
+      "awb": "DLV95B8100018",
+      "brand": "Mamaearth",
+      "reason_code": "FUTURE_DELIVERY_REQUESTED",
+      "courier_remark": "Customer asked to come later",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-16T20:14:45.772Z",
+      "payment_mode": "COD",
+      "cod_amount": 1099,
+      "customer": {
+       "name": "Arjun Krishnan",
+       "phone": "9411894453",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "38, Civil Lines",
+       "city": "Chennai",
+       "pincode": "600016"
+      },
+      "items": [
+       {
+        "sku": "SKU8710",
+        "name": "Cotton T-shirt",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800020",
+      "awb": "DLV95B8100019",
+      "brand": "Snitch",
+      "reason_code": "FUTURE_DELIVERY_REQUESTED",
+      "courier_remark": "Customer asked to come later",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-18T22:46:19.244Z",
+      "payment_mode": "COD",
+      "cod_amount": 199,
+      "customer": {
+       "name": "Vikram Iyer",
+       "phone": "9349880592",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "220, Sector 12",
+       "city": "Hyderabad",
+       "pincode": "500077"
+      },
+      "items": [
+       {
+        "sku": "SKU2371",
+        "name": "Cotton T-shirt",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800021",
+      "awb": "DLV95B8100020",
+      "brand": "The Souled Store",
+      "reason_code": "CUSTOMER_REFUSED",
+      "courier_remark": "Refused at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-16T15:41:18.241Z",
+      "payment_mode": "COD",
+      "cod_amount": 1649,
+      "customer": {
+       "name": "Ganesh Sharma",
+       "phone": "9028071033",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "177, Gandhi Nagar",
+       "city": "Mumbai",
+       "pincode": "400027"
+      },
+      "items": [
+       {
+        "sku": "SKU1901",
+        "name": "Pillow",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800022",
+      "awb": "DLV95B8100021",
+      "brand": "Sugar Cosmetics",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-19T23:07:05.741Z",
+      "payment_mode": "COD",
+      "cod_amount": 999,
+      "customer": {
+       "name": "Divya Gupta",
+       "phone": "9193633031",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "70, MG Road",
+       "city": "Pune",
+       "pincode": "411016"
+      },
+      "items": [
+       {
+        "sku": "SKU2850",
+        "name": "Face wash",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800023",
+      "awb": "DLV95B8100022",
+      "brand": "Bombay Shaving Co",
+      "reason_code": "ADDRESS_ISSUE",
+      "courier_remark": "Could not locate, landmark needed",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-20T09:33:41.446Z",
+      "payment_mode": "COD",
+      "cod_amount": 799,
+      "customer": {
+       "name": "Divya Rao",
+       "phone": "9134040485",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "213, Sector 12",
+       "city": "Coimbatore",
+       "pincode": "641083"
+      },
+      "items": [
+       {
+        "sku": "SKU1126",
+        "name": "Trimmer",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800024",
+      "awb": "DLV95B8100023",
+      "brand": "Sugar Cosmetics",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-19T08:20:57.949Z",
+      "payment_mode": "COD",
+      "cod_amount": 649,
+      "customer": {
+       "name": "Sneha Sharma",
+       "phone": "9141932884",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "157, Gandhi Nagar",
+       "city": "Hyderabad",
+       "pincode": "500069"
+      },
+      "items": [
+       {
+        "sku": "SKU9478",
+        "name": "Pillow",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800025",
+      "awb": "DLV95B8100024",
+      "brand": "Sugar Cosmetics",
+      "reason_code": "FUTURE_DELIVERY_REQUESTED",
+      "courier_remark": "Customer asked to come later",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-21T08:37:09.384Z",
+      "payment_mode": "COD",
+      "cod_amount": 799,
+      "customer": {
+       "name": "Karthik Sharma",
+       "phone": "9215061895",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "122, Sector 12",
+       "city": "Mumbai",
+       "pincode": "400044"
+      },
+      "items": [
+       {
+        "sku": "SKU4742",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800026",
+      "awb": "DLV95B8100025",
+      "brand": "Bombay Shaving Co",
+      "reason_code": "FUTURE_DELIVERY_REQUESTED",
+      "courier_remark": "Customer asked to come later",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-21T01:57:11.317Z",
+      "payment_mode": "COD",
+      "cod_amount": 449,
+      "customer": {
+       "name": "Vikram Verma",
+       "phone": "9414199066",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "184, Anna Salai",
+       "city": "Delhi",
+       "pincode": "110033"
+      },
+      "items": [
+       {
+        "sku": "SKU6574",
+        "name": "Cotton T-shirt",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800027",
+      "awb": "DLV95B8100026",
+      "brand": "Mamaearth",
+      "reason_code": "ADDRESS_ISSUE",
+      "courier_remark": "Address incomplete, house number missing",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-19T04:02:52.735Z",
+      "payment_mode": "COD",
+      "cod_amount": 799,
+      "customer": {
+       "name": "Pooja Iyer",
+       "phone": "9040605746",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "341, Anna Salai",
+       "city": "Bengaluru",
+       "pincode": "560090"
+      },
+      "items": [
+       {
+        "sku": "SKU9210",
+        "name": "Wireless earbuds",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800028",
+      "awb": "DLV95B8100027",
+      "brand": "Bewakoof",
+      "reason_code": "ADDRESS_ISSUE",
+      "courier_remark": "Pincode mismatch",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-17T10:04:21.712Z",
+      "payment_mode": "COD",
+      "cod_amount": 649,
+      "customer": {
+       "name": "Vikram Yadav",
+       "phone": "9240165669",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "78, Sector 12",
+       "city": "Mumbai",
+       "pincode": "400068"
+      },
+      "items": [
+       {
+        "sku": "SKU8915",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800029",
+      "awb": "DLV95B8100028",
+      "brand": "Lenskart Lite",
+      "reason_code": "FUTURE_DELIVERY_REQUESTED",
+      "courier_remark": "Customer asked to come later",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-19T23:51:18.582Z",
+      "payment_mode": "COD",
+      "cod_amount": 1099,
+      "customer": {
+       "name": "Rohit Singh",
+       "phone": "9582431387",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "55, MG Road",
+       "city": "Patna",
+       "pincode": "800090"
+      },
+      "items": [
+       {
+        "sku": "SKU6170",
+        "name": "Trimmer",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800030",
+      "awb": "DLV95B8100029",
+      "brand": "boAt",
+      "reason_code": "COD_NOT_READY",
+      "courier_remark": "Customer did not have cash",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-17T10:57:53.645Z",
+      "payment_mode": "COD",
+      "cod_amount": 199,
+      "customer": {
+       "name": "Arjun Gupta",
+       "phone": "9983975975",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "247, MG Road",
+       "city": "Pune",
+       "pincode": "411025"
+      },
+      "items": [
+       {
+        "sku": "SKU8122",
+        "name": "Trimmer",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800031",
+      "awb": "DLV95B8100030",
+      "brand": "boAt",
+      "reason_code": "COD_NOT_READY",
+      "courier_remark": "Customer did not have cash",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-20T01:07:37.708Z",
+      "payment_mode": "COD",
+      "cod_amount": 799,
+      "customer": {
+       "name": "Ganesh Krishnan",
+       "phone": "9968751539",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "293, Anna Salai",
+       "city": "Jaipur",
+       "pincode": "302018"
+      },
+      "items": [
+       {
+        "sku": "SKU8999",
+        "name": "Face wash",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800032",
+      "awb": "DLV95B8100031",
+      "brand": "Mamaearth",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T00:08:05.260Z",
+      "payment_mode": "COD",
+      "cod_amount": 949,
+      "customer": {
+       "name": "Rohit Reddy",
+       "phone": "9957134497",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "387, Anna Salai",
+       "city": "Pune",
+       "pincode": "411028"
+      },
+      "items": [
+       {
+        "sku": "SKU1771",
+        "name": "Face wash",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800033",
+      "awb": "DLV95B8100032",
+      "brand": "Bewakoof",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-20T10:33:45.502Z",
+      "payment_mode": "COD",
+      "cod_amount": 799,
+      "customer": {
+       "name": "Suresh Gupta",
+       "phone": "9562496529",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "125, Gandhi Nagar",
+       "city": "Patna",
+       "pincode": "800084"
+      },
+      "items": [
+       {
+        "sku": "SKU5179",
+        "name": "Wireless earbuds",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800034",
+      "awb": "DLV95B8100033",
+      "brand": "Snitch",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-17T01:45:13.301Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Karthik Nair",
+       "phone": "9103544592",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "201, Sector 12",
+       "city": "Chennai",
+       "pincode": "600012"
+      },
+      "items": [
+       {
+        "sku": "SKU5452",
+        "name": "Cotton T-shirt",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800035",
+      "awb": "DLV95B8100034",
+      "brand": "boAt",
+      "reason_code": "COD_NOT_READY",
+      "courier_remark": "Customer did not have cash",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T04:13:43.109Z",
+      "payment_mode": "COD",
+      "cod_amount": 699,
+      "customer": {
+       "name": "Anjali Singh",
+       "phone": "9553448768",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "277, Sector 12",
+       "city": "Pune",
+       "pincode": "411045"
+      },
+      "items": [
+       {
+        "sku": "SKU5336",
+        "name": "Lipstick",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800036",
+      "awb": "DLV95B8100035",
+      "brand": "Mamaearth",
+      "reason_code": "FUTURE_DELIVERY_REQUESTED",
+      "courier_remark": "Customer asked to come later",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-20T10:28:29.368Z",
+      "payment_mode": "COD",
+      "cod_amount": 949,
+      "customer": {
+       "name": "Divya Singh",
+       "phone": "9225210746",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "145, Gandhi Nagar",
+       "city": "Delhi",
+       "pincode": "110040"
+      },
+      "items": [
+       {
+        "sku": "SKU3108",
+        "name": "Pillow",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800037",
+      "awb": "DLV95B8100036",
+      "brand": "boAt",
+      "reason_code": "ADDRESS_ISSUE",
+      "courier_remark": "Address incomplete, house number missing",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-19T11:35:11.086Z",
+      "payment_mode": "COD",
+      "cod_amount": 549,
+      "customer": {
+       "name": "Meena Krishnan",
+       "phone": "9076088285",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "93, Gandhi Nagar",
+       "city": "Patna",
+       "pincode": "800096"
+      },
+      "items": [
+       {
+        "sku": "SKU8372",
+        "name": "Trimmer",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800038",
+      "awb": "DLV95B8100037",
+      "brand": "Sugar Cosmetics",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-19T23:34:51.932Z",
+      "payment_mode": "COD",
+      "cod_amount": 249,
+      "customer": {
+       "name": "Ganesh Rao",
+       "phone": "9566598698",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "79, Gandhi Nagar",
+       "city": "Mumbai",
+       "pincode": "400046"
+      },
+      "items": [
+       {
+        "sku": "SKU1730",
+        "name": "Cotton T-shirt",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800039",
+      "awb": "DLV95B8100038",
+      "brand": "Mamaearth",
+      "reason_code": "COD_NOT_READY",
+      "courier_remark": "Customer did not have cash",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-18T16:59:58.461Z",
+      "payment_mode": "COD",
+      "cod_amount": 349,
+      "customer": {
+       "name": "Imran Nair",
+       "phone": "9619872956",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "38, Gandhi Nagar",
+       "city": "Mumbai",
+       "pincode": "400066"
+      },
+      "items": [
+       {
+        "sku": "SKU9996",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800040",
+      "awb": "DLV95B8100039",
+      "brand": "Sugar Cosmetics",
+      "reason_code": "ADDRESS_ISSUE",
+      "courier_remark": "Pincode mismatch",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-20T18:01:56.678Z",
+      "payment_mode": "COD",
+      "cod_amount": 1349,
+      "customer": {
+       "name": "Arjun Yadav",
+       "phone": "9951623125",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "252, Anna Salai",
+       "city": "Mumbai",
+       "pincode": "400065"
+      },
+      "items": [
+       {
+        "sku": "SKU7891",
+        "name": "Trimmer",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800041",
+      "awb": "DLV95B8100040",
+      "brand": "Sugar Cosmetics",
+      "reason_code": "FUTURE_DELIVERY_REQUESTED",
+      "courier_remark": "Customer asked to come later",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-17T00:39:45.709Z",
+      "payment_mode": "COD",
+      "cod_amount": 449,
+      "customer": {
+       "name": "Vikram Rao",
+       "phone": "9698872368",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "255, Indiranagar 2nd Stage",
+       "city": "Bengaluru",
+       "pincode": "560054"
+      },
+      "items": [
+       {
+        "sku": "SKU8929",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800042",
+      "awb": "DLV95B8100041",
+      "brand": "Mamaearth",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-16T16:55:30.881Z",
+      "payment_mode": "COD",
+      "cod_amount": 849,
+      "customer": {
+       "name": "Anjali Sharma",
+       "phone": "9332271681",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "73, Indiranagar 2nd Stage",
+       "city": "Mumbai",
+       "pincode": "400079"
+      },
+      "items": [
+       {
+        "sku": "SKU6198",
+        "name": "Wireless earbuds",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800043",
+      "awb": "DLV95B8100042",
+      "brand": "boAt",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-21T04:40:40.784Z",
+      "payment_mode": "COD",
+      "cod_amount": 1149,
+      "customer": {
+       "name": "Priya Krishnan",
+       "phone": "9205682080",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "241, Sector 12",
+       "city": "Hyderabad",
+       "pincode": "500043"
+      },
+      "items": [
+       {
+        "sku": "SKU2555",
+        "name": "Pillow",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800044",
+      "awb": "DLV95B8100043",
+      "brand": "Plum",
+      "reason_code": "FUTURE_DELIVERY_REQUESTED",
+      "courier_remark": "Customer asked to come later",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-20T07:38:05.645Z",
+      "payment_mode": "COD",
+      "cod_amount": 699,
+      "customer": {
+       "name": "Arjun Krishnan",
+       "phone": "9124475739",
+       "preferred_language": "ta"
+      },
+      "address": {
+       "line1": "184, Sector 12",
+       "city": "Coimbatore",
+       "pincode": "641087"
+      },
+      "items": [
+       {
+        "sku": "SKU7705",
+        "name": "Pillow",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800045",
+      "awb": "DLV95B8100044",
+      "brand": "Bewakoof",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-16T23:21:32.972Z",
+      "payment_mode": "COD",
+      "cod_amount": 699,
+      "customer": {
+       "name": "Imran Mishra",
+       "phone": "9902865350",
+       "preferred_language": "ta"
+      },
+      "address": {
+       "line1": "245, Anna Salai",
+       "city": "Chennai",
+       "pincode": "600058"
+      },
+      "items": [
+       {
+        "sku": "SKU7458",
+        "name": "Pillow",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800046",
+      "awb": "DLV95B8100045",
+      "brand": "The Souled Store",
+      "reason_code": "CUSTOMER_REFUSED",
+      "courier_remark": "Customer says not ordered",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-17T19:58:52.951Z",
+      "payment_mode": "COD",
+      "cod_amount": 1299,
+      "customer": {
+       "name": "Sneha Yadav",
+       "phone": "9137502255",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "102, Sector 12",
+       "city": "Patna",
+       "pincode": "800047"
+      },
+      "items": [
+       {
+        "sku": "SKU4046",
+        "name": "Cotton T-shirt",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800047",
+      "awb": "DLV95B8100046",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-20T14:15:19.956Z",
+      "payment_mode": "COD",
+      "cod_amount": 1149,
+      "customer": {
+       "name": "Karthik Krishnan",
+       "phone": "9916302212",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "360, Sector 12",
+       "city": "Lucknow",
+       "pincode": "226014"
+      },
+      "items": [
+       {
+        "sku": "SKU8584",
+        "name": "Face wash",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800048",
+      "awb": "DLV95B8100047",
+      "brand": "Wakefit",
+      "reason_code": "COD_NOT_READY",
+      "courier_remark": "Customer did not have cash",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-17T15:38:32.608Z",
+      "payment_mode": "COD",
+      "cod_amount": 549,
+      "customer": {
+       "name": "Sneha Verma",
+       "phone": "9810367719",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "211, Sector 12",
+       "city": "Lucknow",
+       "pincode": "226089"
+      },
+      "items": [
+       {
+        "sku": "SKU7759",
+        "name": "Pillow",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800049",
+      "awb": "DLV95B8100048",
+      "brand": "Mamaearth",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T02:21:59.115Z",
+      "payment_mode": "COD",
+      "cod_amount": 349,
+      "customer": {
+       "name": "Imran Gupta",
+       "phone": "9201271092",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "94, Station Road",
+       "city": "Bengaluru",
+       "pincode": "560017"
+      },
+      "items": [
+       {
+        "sku": "SKU3428",
+        "name": "Cotton T-shirt",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800050",
+      "awb": "DLV95B8100049",
+      "brand": "boAt",
+      "reason_code": "CUSTOMER_REFUSED",
+      "courier_remark": "Refused at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T12:13:57.285Z",
+      "payment_mode": "COD",
+      "cod_amount": 1499,
+      "customer": {
+       "name": "Imran Pillai",
+       "phone": "9915064248",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "248, Civil Lines",
+       "city": "Patna",
+       "pincode": "800028"
+      },
+      "items": [
+       {
+        "sku": "SKU3428",
+        "name": "Cotton T-shirt",
+        "qty": 1
+       }
+      ]
+     }
+    ],
+    "page": 1,
+    "per_page": 50,
+    "total": 2000,
+    "next_page": 2
+   }
+  },
+  {
+   "label": "per_page=1000 (cap?)",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "per_page": 1000
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 46,
+   "ts_ist": "2026-12-21T20:45:25+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDR95B800001",
+      "awb": "DLV95B8100000",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:41:26.579Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Kavya Sharma",
+       "phone": "9167021521",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800002",
+      "awb": "DLV95B8100001",
+      "brand": "Plum",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:12:12.083Z",
+      "payment_mode": "COD",
+      "cod_amount": 749,
+      "customer": {
+       "name": "Sneha Yadav",
+       "phone": "9215336851",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "332, Gandhi Nagar",
+       "city": "Delhi",
+       "pincode": "110033"
+      },
+      "items": [
+       {
+        "sku": "SKU1376",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800003",
+      "awb": "DLV95B8100002",
+      "brand": "boAt",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-18T21:35:24.226Z",
+      "payment_mode": "COD",
+      "cod_amount": 649,
+      "customer": {
+       "name": "Karthik Pillai",
+       "phone": "9358647758",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "247, Sector 12",
+       "city": "Mumbai",
+       "pincode": "400012"
+      },
+      "items": [
+       {
+        "sku": "SKU9087",
+        "name": "Trimmer",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800004",
+      "awb": "DLV95B8100003",
+      "brand": "Sugar Cosmetics",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-20T23:05:08.673Z",
+      "payment_mode": "COD",
+      "cod_amount": 999,
+      "customer": {
+       "name": "Kavya Rao",
+       "phone": "9260626269",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "46, Indiranagar 2nd Stage",
+       "city": "Delhi",
+       "pincode": "110014"
+      },
+      "items": [
+       {
+        "sku": "SKU6152",
+        "name": "Wireless earbuds",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800005",
+      "awb": "DLV95B8100004",
+      "brand": "Mamaearth",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-19T14:30:00.685Z",
+      "payment_mode": "COD",
+      "cod_amount": 999,
+      "customer": {
+       "name": "Kavya Krishnan",
+       "phone": "9412983058",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "218, Gandhi Nagar",
+       "city": "Bengaluru",
+       "pincode": "560076"
+      },
+      "items": [
+       {
+        "sku": "SKU7208",
+        "name": "Pillow",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800006",
+      "awb": "DLV95B8100005",
+      "brand": "Bewakoof",
+      "reason_code": "COD_NOT_READY",
+      "courier_remark": "Customer did not have cash",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-19T23:00:35.784Z",
+      "payment_mode": "COD",
+      "cod_amount": 549,
+      "customer": {
+       "name": "Lakshmi Pillai",
+       "phone": "9238802291",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "242, Anna Salai",
+       "city": "Jaipur",
+       "pincode": "302018"
+      },
+      "items": [
+       {
+        "sku": "SKU5969",
+        "name": "Trimmer",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800007",
+      "awb": "DLV95B8100006",
+      "brand": "Lenskart Lite",
+      "reason_code": "CUSTOMER_REFUSED",
+      "courier_remark": "Refused at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-19T08:55:23.214Z",
+      "payment_mode": "COD",
+      "cod_amount": 649,
+      "customer": {
+       "name": "Suresh Nair",
+       "phone": "9281426063",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "364, Indiranagar 2nd Stage",
+       "city": "Pune",
+       "pincode": "411083"
+      },
+      "items": [
+       {
+        "sku": "SKU8027",
+        "name": "Wireless earbuds",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800008",
+      "awb": "DLV95B8100007",
+      "brand": "Lenskart Lite",
+      "reason_code": "FUTURE_DELIVERY_REQUESTED",
+      "courier_remark": "Customer asked to come later",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-19T10:03:12.184Z",
+      "payment_mode": "COD",
+      "cod_amount": 1649,
+      "customer": {
+       "name": "Vikram Gupta",
+       "phone": "9741460717",
+       "preferred_language": "ta"
+      },
+      "address": {
+       "line1": "36, Gandhi Nagar",
+       "city": "Coimbatore",
+       "pincode": "641080"
+      },
+      "items": [
+       {
+        "sku": "SKU4291",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800009",
+      "awb": "DLV95B8100008",
+      "brand": "Bombay Shaving Co",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-21T10:35:41.593Z",
+      "payment_mode": "COD",
+      "cod_amount": 1149,
+      "customer": {
+       "name": "Ganesh Reddy",
+       "phone": "9604141179",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "65, Sector 12",
+       "city": "Pune",
+       "pincode": "411047"
+      },
+      "items": [
+       {
+        "sku": "SKU8258",
+        "name": "Cotton T-shirt",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800010",
+      "awb": "DLV95B8100009",
+      "brand": "boAt",
+      "reason_code": "CUSTOMER_REFUSED",
+      "courier_remark": "Customer says not ordered",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-18T07:54:15.949Z",
+      "payment_mode": "COD",
+      "cod_amount": 349,
+      "customer": {
+       "name": "Priya Pillai",
+       "phone": "9307819881",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "316, Station Road",
+       "city": "Lucknow",
+       "pincode": "226087"
+      },
+      "items": [
+       {
+        "sku": "SKU7074",
+        "name": "Face wash",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800011",
+      "awb": "DLV95B8100010",
+      "brand": "Plum",
+      "reason_code": "COD_NOT_READY",
+      "courier_remark": "Customer did not have cash",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T19:22:22.123Z",
+      "payment_mode": "COD",
+      "cod_amount": 899,
+      "customer": {
+       "name": "Vikram Yadav",
+       "phone": "9841072443",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "49, Anna Salai",
+       "city": "Hyderabad",
+       "pincode": "500054"
+      },
+      "items": [
+       {
+        "sku": "SKU2902",
+        "name": "Face wash",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800012",
+      "awb": "DLV95B8100011",
+      "brand": "Sugar Cosmetics",
+      "reason_code": "FUTURE_DELIVERY_REQUESTED",
+      "courier_remark": "Customer asked to come later",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-20T02:55:00.287Z",
+      "payment_mode": "COD",
+      "cod_amount": 299,
+      "customer": {
+       "name": "Imran Rao",
+       "phone": "9784761324",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "352, Anna Salai",
+       "city": "Pune",
+       "pincode": "411078"
+      },
+      "items": [
+       {
+        "sku": "SKU6533",
+        "name": "Cotton T-shirt",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800013",
+      "awb": "DLV95B8100012",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_REFUSED",
+      "courier_remark": "Customer says not ordered",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-20T04:16:18.197Z",
+      "payment_mode": "COD",
+      "cod_amount": 1499,
+      "customer": {
+       "name": "Pooja Iyer",
+       "phone": "9061969243",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "69, Anna Salai",
+       "city": "Hyderabad",
+       "pincode": "500037"
+      },
+      "items": [
+       {
+        "sku": "SKU9000",
+        "name": "Pillow",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800014",
+      "awb": "DLV95B8100013",
+      "brand": "Sugar Cosmetics",
+      "reason_code": "ADDRESS_ISSUE",
+      "courier_remark": "Address incomplete, house number missing",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-19T08:10:17.940Z",
+      "payment_mode": "COD",
+      "cod_amount": 349,
+      "customer": {
+       "name": "Ganesh Reddy",
+       "phone": "9934688443",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "200, Gandhi Nagar",
+       "city": "Hyderabad",
+       "pincode": "500090"
+      },
+      "items": [
+       {
+        "sku": "SKU8984",
+        "name": "Pillow",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800015",
+      "awb": "DLV95B8100014",
+      "brand": "boAt",
+      "reason_code": "FUTURE_DELIVERY_REQUESTED",
+      "courier_remark": "Customer asked to come later",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-20T12:01:02.840Z",
+      "payment_mode": "COD",
+      "cod_amount": 1199,
+      "customer": {
+       "name": "Rahul Singh",
+       "phone": "9619178743",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "229, Sector 12",
+       "city": "Chennai",
+       "pincode": "600018"
+      },
+      "items": [
+       {
+        "sku": "SKU2031",
+        "name": "Face wash",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800016",
+      "awb": "DLV95B8100015",
+      "brand": "Bombay Shaving Co",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-17T00:08:49.221Z",
+      "payment_mode": "COD",
+      "cod_amount": 949,
+      "customer": {
+       "name": "Pooja Sharma",
+       "phone": "9676579125",
+       "preferred_language": "ta"
+      },
+      "address": {
+       "line1": "310, Sector 12",
+       "city": "Chennai",
+       "pincode": "600096"
+      },
+      "items": [
+       {
+        "sku": "SKU3040",
+        "name": "Trimmer",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800017",
+      "awb": "DLV95B8100016",
+      "brand": "Plum",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-19T17:27:44.217Z",
+      "payment_mode": "COD",
+      "cod_amount": 1249,
+      "customer": {
+       "name": "Ganesh Reddy",
+       "phone": "9408405242",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "374, Gandhi Nagar",
+       "city": "Chennai",
+       "pincode": "600066"
+      },
+      "items": [
+       {
+        "sku": "SKU7717",
+        "name": "Wireless earbuds",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800018",
+      "awb": "DLV95B8100017",
+      "brand": "Snitch",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-21T01:47:11.896Z",
+      "payment_mode": "COD",
+      "cod_amount": 949,
+      "customer": {
+       "name": "Sneha Rao",
+       "phone": "9666897381",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "243, Gandhi Nagar",
+       "city": "Lucknow",
+       "pincode": "226069"
+      },
+      "items": [
+       {
+        "sku": "SKU1438",
+        "name": "Cotton T-shirt",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800019",
+      "awb": "DLV95B8100018",
+      "brand": "Mamaearth",
+      "reason_code": "FUTURE_DELIVERY_REQUESTED",
+      "courier_remark": "Customer asked to come later",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-16T20:14:45.772Z",
+      "payment_mode": "COD",
+      "cod_amount": 1099,
+      "customer": {
+       "name": "Arjun Krishnan",
+       "phone": "9411894453",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "38, Civil Lines",
+       "city": "Chennai",
+       "pincode": "600016"
+      },
+      "items": [
+       {
+        "sku": "SKU8710",
+        "name": "Cotton T-shirt",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800020",
+      "awb": "DLV95B8100019",
+      "brand": "Snitch",
+      "reason_code": "FUTURE_DELIVERY_REQUESTED",
+      "courier_remark": "Customer asked to come later",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-18T22:46:19.244Z",
+      "payment_mode": "COD",
+      "cod_amount": 199,
+      "customer": {
+       "name": "Vikram Iyer",
+       "phone": "9349880592",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "220, Sector 12",
+       "city": "Hyderabad",
+       "pincode": "500077"
+      },
+      "items": [
+       {
+        "sku": "SKU2371",
+        "name": "Cotton T-shirt",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800021",
+      "awb": "DLV95B8100020",
+      "brand": "The Souled Store",
+      "reason_code": "CUSTOMER_REFUSED",
+      "courier_remark": "Refused at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-16T15:41:18.241Z",
+      "payment_mode": "COD",
+      "cod_amount": 1649,
+      "customer": {
+       "name": "Ganesh Sharma",
+       "phone": "9028071033",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "177, Gandhi Nagar",
+       "city": "Mumbai",
+       "pincode": "400027"
+      },
+      "items": [
+       {
+        "sku": "SKU1901",
+        "name": "Pillow",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800022",
+      "awb": "DLV95B8100021",
+      "brand": "Sugar Cosmetics",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-19T23:07:05.741Z",
+      "payment_mode": "COD",
+      "cod_amount": 999,
+      "customer": {
+       "name": "Divya Gupta",
+       "phone": "9193633031",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "70, MG Road",
+       "city": "Pune",
+       "pincode": "411016"
+      },
+      "items": [
+       {
+        "sku": "SKU2850",
+        "name": "Face wash",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800023",
+      "awb": "DLV95B8100022",
+      "brand": "Bombay Shaving Co",
+      "reason_code": "ADDRESS_ISSUE",
+      "courier_remark": "Could not locate, landmark needed",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-20T09:33:41.446Z",
+      "payment_mode": "COD",
+      "cod_amount": 799,
+      "customer": {
+       "name": "Divya Rao",
+       "phone": "9134040485",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "213, Sector 12",
+       "city": "Coimbatore",
+       "pincode": "641083"
+      },
+      "items": [
+       {
+        "sku": "SKU1126",
+        "name": "Trimmer",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800024",
+      "awb": "DLV95B8100023",
+      "brand": "Sugar Cosmetics",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-19T08:20:57.949Z",
+      "payment_mode": "COD",
+      "cod_amount": 649,
+      "customer": {
+       "name": "Sneha Sharma",
+       "phone": "9141932884",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "157, Gandhi Nagar",
+       "city": "Hyderabad",
+       "pincode": "500069"
+      },
+      "items": [
+       {
+        "sku": "SKU9478",
+        "name": "Pillow",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800025",
+      "awb": "DLV95B8100024",
+      "brand": "Sugar Cosmetics",
+      "reason_code": "FUTURE_DELIVERY_REQUESTED",
+      "courier_remark": "Customer asked to come later",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-21T08:37:09.384Z",
+      "payment_mode": "COD",
+      "cod_amount": 799,
+      "customer": {
+       "name": "Karthik Sharma",
+       "phone": "9215061895",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "122, Sector 12",
+       "city": "Mumbai",
+       "pincode": "400044"
+      },
+      "items": [
+       {
+        "sku": "SKU4742",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800026",
+      "awb": "DLV95B8100025",
+      "brand": "Bombay Shaving Co",
+      "reason_code": "FUTURE_DELIVERY_REQUESTED",
+      "courier_remark": "Customer asked to come later",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-21T01:57:11.317Z",
+      "payment_mode": "COD",
+      "cod_amount": 449,
+      "customer": {
+       "name": "Vikram Verma",
+       "phone": "9414199066",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "184, Anna Salai",
+       "city": "Delhi",
+       "pincode": "110033"
+      },
+      "items": [
+       {
+        "sku": "SKU6574",
+        "name": "Cotton T-shirt",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800027",
+      "awb": "DLV95B8100026",
+      "brand": "Mamaearth",
+      "reason_code": "ADDRESS_ISSUE",
+      "courier_remark": "Address incomplete, house number missing",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-19T04:02:52.735Z",
+      "payment_mode": "COD",
+      "cod_amount": 799,
+      "customer": {
+       "name": "Pooja Iyer",
+       "phone": "9040605746",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "341, Anna Salai",
+       "city": "Bengaluru",
+       "pincode": "560090"
+      },
+      "items": [
+       {
+        "sku": "SKU9210",
+        "name": "Wireless earbuds",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800028",
+      "awb": "DLV95B8100027",
+      "brand": "Bewakoof",
+      "reason_code": "ADDRESS_ISSUE",
+      "courier_remark": "Pincode mismatch",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-17T10:04:21.712Z",
+      "payment_mode": "COD",
+      "cod_amount": 649,
+      "customer": {
+       "name": "Vikram Yadav",
+       "phone": "9240165669",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "78, Sector 12",
+       "city": "Mumbai",
+       "pincode": "400068"
+      },
+      "items": [
+       {
+        "sku": "SKU8915",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800029",
+      "awb": "DLV95B8100028",
+      "brand": "Lenskart Lite",
+      "reason_code": "FUTURE_DELIVERY_REQUESTED",
+      "courier_remark": "Customer asked to come later",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-19T23:51:18.582Z",
+      "payment_mode": "COD",
+      "cod_amount": 1099,
+      "customer": {
+       "name": "Rohit Singh",
+       "phone": "9582431387",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "55, MG Road",
+       "city": "Patna",
+       "pincode": "800090"
+      },
+      "items": [
+       {
+        "sku": "SKU6170",
+        "name": "Trimmer",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800030",
+      "awb": "DLV95B8100029",
+      "brand": "boAt",
+      "reason_code": "COD_NOT_READY",
+      "courier_remark": "Customer did not have cash",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-17T10:57:53.645Z",
+      "payment_mode": "COD",
+      "cod_amount": 199,
+      "customer": {
+       "name": "Arjun Gupta",
+       "phone": "9983975975",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "247, MG Road",
+       "city": "Pune",
+       "pincode": "411025"
+      },
+      "items": [
+       {
+        "sku": "SKU8122",
+        "name": "Trimmer",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800031",
+      "awb": "DLV95B8100030",
+      "brand": "boAt",
+      "reason_code": "COD_NOT_READY",
+      "courier_remark": "Customer did not have cash",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-20T01:07:37.708Z",
+      "payment_mode": "COD",
+      "cod_amount": 799,
+      "customer": {
+       "name": "Ganesh Krishnan",
+       "phone": "9968751539",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "293, Anna Salai",
+       "city": "Jaipur",
+       "pincode": "302018"
+      },
+      "items": [
+       {
+        "sku": "SKU8999",
+        "name": "Face wash",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800032",
+      "awb": "DLV95B8100031",
+      "brand": "Mamaearth",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T00:08:05.260Z",
+      "payment_mode": "COD",
+      "cod_amount": 949,
+      "customer": {
+       "name": "Rohit Reddy",
+       "phone": "9957134497",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "387, Anna Salai",
+       "city": "Pune",
+       "pincode": "411028"
+      },
+      "items": [
+       {
+        "sku": "SKU1771",
+        "name": "Face wash",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800033",
+      "awb": "DLV95B8100032",
+      "brand": "Bewakoof",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-20T10:33:45.502Z",
+      "payment_mode": "COD",
+      "cod_amount": 799,
+      "customer": {
+       "name": "Suresh Gupta",
+       "phone": "9562496529",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "125, Gandhi Nagar",
+       "city": "Patna",
+       "pincode": "800084"
+      },
+      "items": [
+       {
+        "sku": "SKU5179",
+        "name": "Wireless earbuds",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800034",
+      "awb": "DLV95B8100033",
+      "brand": "Snitch",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-17T01:45:13.301Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Karthik Nair",
+       "phone": "9103544592",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "201, Sector 12",
+       "city": "Chennai",
+       "pincode": "600012"
+      },
+      "items": [
+       {
+        "sku": "SKU5452",
+        "name": "Cotton T-shirt",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800035",
+      "awb": "DLV95B8100034",
+      "brand": "boAt",
+      "reason_code": "COD_NOT_READY",
+      "courier_remark": "Customer did not have cash",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T04:13:43.109Z",
+      "payment_mode": "COD",
+      "cod_amount": 699,
+      "customer": {
+       "name": "Anjali Singh",
+       "phone": "9553448768",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "277, Sector 12",
+       "city": "Pune",
+       "pincode": "411045"
+      },
+      "items": [
+       {
+        "sku": "SKU5336",
+        "name": "Lipstick",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800036",
+      "awb": "DLV95B8100035",
+      "brand": "Mamaearth",
+      "reason_code": "FUTURE_DELIVERY_REQUESTED",
+      "courier_remark": "Customer asked to come later",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-20T10:28:29.368Z",
+      "payment_mode": "COD",
+      "cod_amount": 949,
+      "customer": {
+       "name": "Divya Singh",
+       "phone": "9225210746",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "145, Gandhi Nagar",
+       "city": "Delhi",
+       "pincode": "110040"
+      },
+      "items": [
+       {
+        "sku": "SKU3108",
+        "name": "Pillow",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800037",
+      "awb": "DLV95B8100036",
+      "brand": "boAt",
+      "reason_code": "ADDRESS_ISSUE",
+      "courier_remark": "Address incomplete, house number missing",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-19T11:35:11.086Z",
+      "payment_mode": "COD",
+      "cod_amount": 549,
+      "customer": {
+       "name": "Meena Krishnan",
+       "phone": "9076088285",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "93, Gandhi Nagar",
+       "city": "Patna",
+       "pincode": "800096"
+      },
+      "items": [
+       {
+        "sku": "SKU8372",
+        "name": "Trimmer",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800038",
+      "awb": "DLV95B8100037",
+      "brand": "Sugar Cosmetics",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-19T23:34:51.932Z",
+      "payment_mode": "COD",
+      "cod_amount": 249,
+      "customer": {
+       "name": "Ganesh Rao",
+       "phone": "9566598698",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "79, Gandhi Nagar",
+       "city": "Mumbai",
+       "pincode": "400046"
+      },
+      "items": [
+       {
+        "sku": "SKU1730",
+        "name": "Cotton T-shirt",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800039",
+      "awb": "DLV95B8100038",
+      "brand": "Mamaearth",
+      "reason_code": "COD_NOT_READY",
+      "courier_remark": "Customer did not have cash",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-18T16:59:58.461Z",
+      "payment_mode": "COD",
+      "cod_amount": 349,
+      "customer": {
+       "name": "Imran Nair",
+       "phone": "9619872956",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "38, Gandhi Nagar",
+       "city": "Mumbai",
+       "pincode": "400066"
+      },
+      "items": [
+       {
+        "sku": "SKU9996",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800040",
+      "awb": "DLV95B8100039",
+      "brand": "Sugar Cosmetics",
+      "reason_code": "ADDRESS_ISSUE",
+      "courier_remark": "Pincode mismatch",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-20T18:01:56.678Z",
+      "payment_mode": "COD",
+      "cod_amount": 1349,
+      "customer": {
+       "name": "Arjun Yadav",
+       "phone": "9951623125",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "252, Anna Salai",
+       "city": "Mumbai",
+       "pincode": "400065"
+      },
+      "items": [
+       {
+        "sku": "SKU7891",
+        "name": "Trimmer",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800041",
+      "awb": "DLV95B8100040",
+      "brand": "Sugar Cosmetics",
+      "reason_code": "FUTURE_DELIVERY_REQUESTED",
+      "courier_remark": "Customer asked to come later",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-17T00:39:45.709Z",
+      "payment_mode": "COD",
+      "cod_amount": 449,
+      "customer": {
+       "name": "Vikram Rao",
+       "phone": "9698872368",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "255, Indiranagar 2nd Stage",
+       "city": "Bengaluru",
+       "pincode": "560054"
+      },
+      "items": [
+       {
+        "sku": "SKU8929",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800042",
+      "awb": "DLV95B8100041",
+      "brand": "Mamaearth",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-16T16:55:30.881Z",
+      "payment_mode": "COD",
+      "cod_amount": 849,
+      "customer": {
+       "name": "Anjali Sharma",
+       "phone": "9332271681",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "73, Indiranagar 2nd Stage",
+       "city": "Mumbai",
+       "pincode": "400079"
+      },
+      "items": [
+       {
+        "sku": "SKU6198",
+        "name": "Wireless earbuds",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800043",
+      "awb": "DLV95B8100042",
+      "brand": "boAt",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-21T04:40:40.784Z",
+      "payment_mode": "COD",
+      "cod_amount": 1149,
+      "customer": {
+       "name": "Priya Krishnan",
+       "phone": "9205682080",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "241, Sector 12",
+       "city": "Hyderabad",
+       "pincode": "500043"
+      },
+      "items": [
+       {
+        "sku": "SKU2555",
+        "name": "Pillow",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800044",
+      "awb": "DLV95B8100043",
+      "brand": "Plum",
+      "reason_code": "FUTURE_DELIVERY_REQUESTED",
+      "courier_remark": "Customer asked to come later",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-20T07:38:05.645Z",
+      "payment_mode": "COD",
+      "cod_amount": 699,
+      "customer": {
+       "name": "Arjun Krishnan",
+       "phone": "9124475739",
+       "preferred_language": "ta"
+      },
+      "address": {
+       "line1": "184, Sector 12",
+       "city": "Coimbatore",
+       "pincode": "641087"
+      },
+      "items": [
+       {
+        "sku": "SKU7705",
+        "name": "Pillow",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800045",
+      "awb": "DLV95B8100044",
+      "brand": "Bewakoof",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-16T23:21:32.972Z",
+      "payment_mode": "COD",
+      "cod_amount": 699,
+      "customer": {
+       "name": "Imran Mishra",
+       "phone": "9902865350",
+       "preferred_language": "ta"
+      },
+      "address": {
+       "line1": "245, Anna Salai",
+       "city": "Chennai",
+       "pincode": "600058"
+      },
+      "items": [
+       {
+        "sku": "SKU7458",
+        "name": "Pillow",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800046",
+      "awb": "DLV95B8100045",
+      "brand": "The Souled Store",
+      "reason_code": "CUSTOMER_REFUSED",
+      "courier_remark": "Customer says not ordered",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-17T19:58:52.951Z",
+      "payment_mode": "COD",
+      "cod_amount": 1299,
+      "customer": {
+       "name": "Sneha Yadav",
+       "phone": "9137502255",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "102, Sector 12",
+       "city": "Patna",
+       "pincode": "800047"
+      },
+      "items": [
+       {
+        "sku": "SKU4046",
+        "name": "Cotton T-shirt",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800047",
+      "awb": "DLV95B8100046",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 1,
+      "attempted_at": "2026-12-20T14:15:19.956Z",
+      "payment_mode": "COD",
+      "cod_amount": 1149,
+      "customer": {
+       "name": "Karthik Krishnan",
+       "phone": "9916302212",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "360, Sector 12",
+       "city": "Lucknow",
+       "pincode": "226014"
+      },
+      "items": [
+       {
+        "sku": "SKU8584",
+        "name": "Face wash",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800048",
+      "awb": "DLV95B8100047",
+      "brand": "Wakefit",
+      "reason_code": "COD_NOT_READY",
+      "courier_remark": "Customer did not have cash",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-17T15:38:32.608Z",
+      "payment_mode": "COD",
+      "cod_amount": 549,
+      "customer": {
+       "name": "Sneha Verma",
+       "phone": "9810367719",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "211, Sector 12",
+       "city": "Lucknow",
+       "pincode": "226089"
+      },
+      "items": [
+       {
+        "sku": "SKU7759",
+        "name": "Pillow",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800049",
+      "awb": "DLV95B8100048",
+      "brand": "Mamaearth",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T02:21:59.115Z",
+      "payment_mode": "COD",
+      "cod_amount": 349,
+      "customer": {
+       "name": "Imran Gupta",
+       "phone": "9201271092",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "94, Station Road",
+       "city": "Bengaluru",
+       "pincode": "560017"
+      },
+      "items": [
+       {
+        "sku": "SKU3428",
+        "name": "Cotton T-shirt",
+        "qty": 1
+       }
+      ]
+     },
+     {
+      "ndr_id": "NDR95B800050",
+      "awb": "DLV95B8100049",
+      "brand": "boAt",
+      "reason_code": "CUSTOMER_REFUSED",
+      "courier_remark": "Refused at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T12:13:57.285Z",
+      "payment_mode": "COD",
+      "cod_amount": 1499,
+      "customer": {
+       "name": "Imran Pillai",
+       "phone": "9915064248",
+       "preferred_language": "hi"
+      },
+      "address": {
+       "line1": "248, Civil Lines",
+       "city": "Patna",
+       "pincode": "800028"
+      },
+      "items": [
+       {
+        "sku": "SKU3428",
+        "name": "Cotton T-shirt",
+        "qty": 1
+       }
+      ]
+     }
+    ],
+    "page": 1,
+    "per_page": 50,
+    "total": 2000,
+    "next_page": 2
+   }
+  },
+  {
+   "label": "page past the end",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 9999
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:45:27+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [],
+    "page": 9999,
+    "per_page": 50,
+    "total": 2000,
+    "next_page": null
+   }
+  },
+  {
+   "label": "closed list on fresh tenant",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "closed"
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 16,
+   "ts_ist": "2026-12-21T20:45:30+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [],
+    "page": 1,
+    "per_page": 50,
+    "total": 0,
+    "next_page": null
+   }
+  },
+  {
+   "label": "invalid status",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "bogus"
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:45:32+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [],
+    "page": 1,
+    "per_page": 50,
+    "total": 0,
+    "next_page": null
+   }
+  },
+  {
+   "label": "per_page=0",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "per_page": 0
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:45:35+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDR95B800001",
+      "awb": "DLV95B8100000",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:41:26.579Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Kavya Sharma",
+       "phone": "9167021521",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     }
+    ],
+    "page": 1,
+    "per_page": 1,
+    "total": 2000,
+    "next_page": 2
+   }
+  },
+  {
+   "label": "walk page 1",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 1,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:45:37+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 2",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 2,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:45:40+05:30",
+   "status": 500,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 2",
+   "attempt": 2,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 2,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:45:42+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 3",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 3,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:45:45+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 4",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 4,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:45:47+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 5",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 5,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 62,
+   "ts_ist": "2026-12-21T20:45:49+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 6",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 6,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:45:52+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 7",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 7,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:45:54+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 8",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 8,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:45:57+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 9",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 9,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:45:59+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 10",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 10,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 63,
+   "ts_ist": "2026-12-21T20:46:02+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 11",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 11,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:46:04+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 12",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 12,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:46:07+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 13",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 13,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 46,
+   "ts_ist": "2026-12-21T20:46:09+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 14",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 14,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 63,
+   "ts_ist": "2026-12-21T20:46:11+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 15",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 15,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:46:14+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 16",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 16,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:46:16+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 17",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 17,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:46:19+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 18",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 18,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:46:21+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 19",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 19,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 62,
+   "ts_ist": "2026-12-21T20:46:24+05:30",
+   "status": 500,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 19",
+   "attempt": 2,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 19,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:46:26+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 20",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 20,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 63,
+   "ts_ist": "2026-12-21T20:46:29+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 21",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 21,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:46:31+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 22",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 22,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 63,
+   "ts_ist": "2026-12-21T20:46:33+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 23",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 23,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:46:36+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 24",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 24,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 46,
+   "ts_ist": "2026-12-21T20:46:38+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 25",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 25,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:46:41+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 26",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 26,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:46:43+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 27",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 27,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:46:46+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 28",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 28,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:46:48+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 29",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 29,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 62,
+   "ts_ist": "2026-12-21T20:46:51+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 30",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 30,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:46:53+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 31",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 31,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:46:55+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 32",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 32,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:46:58+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 33",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 33,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:47:00+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 34",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 34,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:47:03+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 35",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 35,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 46,
+   "ts_ist": "2026-12-21T20:47:05+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 36",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 36,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:47:08+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 37",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 37,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:47:10+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 38",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 38,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:47:13+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 39",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 39,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:47:15+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "walk page 40",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "page": 40,
+    "per_page": 100
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 62,
+   "ts_ist": "2026-12-21T20:47:17+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": "(omitted: page walk)"
+  },
+  {
+   "label": "filter by awb",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "awb": "DLV95B8100000"
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:47:20+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDR95B800001",
+      "awb": "DLV95B8100000",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:41:26.579Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Kavya Sharma",
+       "phone": "9167021521",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ],
+      "status": "open"
+     }
+    ],
+    "page": 1,
+    "per_page": 1,
+    "total": 1,
+    "next_page": null
+   }
+  },
+  {
+   "label": "filter by unknown awb",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "awb": "DLVNOPE000"
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:47:22+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [],
+    "page": 1,
+    "per_page": 1,
+    "total": 0,
+    "next_page": null
+   }
+  },
+  {
+   "label": "sandbox ndr CUSTOMER_NOT_REACHABLE",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/sandbox/ndr",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "customer_name": "Asha Probe"
+   },
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:47:25+05:30",
+   "status": 201,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "ndr_id": "NDRS896AF755",
+    "awb": "DLVS2022811B",
+    "brand": "Wakefit",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "courier_remark": "Phone switched off, no answer at door",
+    "attempt_no": 2,
+    "attempted_at": "2026-12-21T15:17:25.057Z",
+    "payment_mode": "COD",
+    "cod_amount": 399,
+    "customer": {
+     "name": "Asha Probe",
+     "phone": "9167021521",
+     "preferred_language": "en"
+    },
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "items": [
+     {
+      "sku": "SKU8413",
+      "name": "Kurta",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  {
+   "label": "sandbox ndr COD_NOT_READY",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/sandbox/ndr",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "reason_code": "COD_NOT_READY",
+    "language": "hi",
+    "customer_name": "Asha Probe"
+   },
+   "latency_ms": 32,
+   "ts_ist": "2026-12-21T20:47:27+05:30",
+   "status": 201,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "ndr_id": "NDRS238C7BEA",
+    "awb": "DLVS41AE3055",
+    "brand": "Wakefit",
+    "reason_code": "COD_NOT_READY",
+    "courier_remark": "Phone switched off, no answer at door",
+    "attempt_no": 2,
+    "attempted_at": "2026-12-21T15:17:27.488Z",
+    "payment_mode": "COD",
+    "cod_amount": 399,
+    "customer": {
+     "name": "Asha Probe",
+     "phone": "9167021521",
+     "preferred_language": "hi"
+    },
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "items": [
+     {
+      "sku": "SKU8413",
+      "name": "Kurta",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  {
+   "label": "sandbox ndr CUSTOMER_REFUSED",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/sandbox/ndr",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hinglish",
+    "customer_name": "Asha Probe"
+   },
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:47:30+05:30",
+   "status": 201,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "ndr_id": "NDRS0EA8F74E",
+    "awb": "DLVS934C662F",
+    "brand": "Wakefit",
+    "reason_code": "CUSTOMER_REFUSED",
+    "courier_remark": "Phone switched off, no answer at door",
+    "attempt_no": 2,
+    "attempted_at": "2026-12-21T15:17:29.916Z",
+    "payment_mode": "COD",
+    "cod_amount": 399,
+    "customer": {
+     "name": "Asha Probe",
+     "phone": "9167021521",
+     "preferred_language": "hinglish"
+    },
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "items": [
+     {
+      "sku": "SKU8413",
+      "name": "Kurta",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  {
+   "label": "sandbox ndr FUTURE_DELIVERY_REQUESTED",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/sandbox/ndr",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "ta",
+    "customer_name": "Asha Probe"
+   },
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:47:32+05:30",
+   "status": 201,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "ndr_id": "NDRS166D7789",
+    "awb": "DLVS3C43215C",
+    "brand": "Wakefit",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "courier_remark": "Phone switched off, no answer at door",
+    "attempt_no": 2,
+    "attempted_at": "2026-12-21T15:17:32.346Z",
+    "payment_mode": "COD",
+    "cod_amount": 399,
+    "customer": {
+     "name": "Asha Probe",
+     "phone": "9167021521",
+     "preferred_language": "ta"
+    },
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "items": [
+     {
+      "sku": "SKU8413",
+      "name": "Kurta",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  {
+   "label": "sandbox ndr ADDRESS_ISSUE",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/sandbox/ndr",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "tanglish",
+    "customer_name": "Asha Probe"
+   },
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:47:34+05:30",
+   "status": 201,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "ndr_id": "NDRSD394008D",
+    "awb": "DLVSC2C366A9",
+    "brand": "Wakefit",
+    "reason_code": "ADDRESS_ISSUE",
+    "courier_remark": "Phone switched off, no answer at door",
+    "attempt_no": 2,
+    "attempted_at": "2026-12-21T15:17:34.774Z",
+    "payment_mode": "COD",
+    "cod_amount": 399,
+    "customer": {
+     "name": "Asha Probe",
+     "phone": "9167021521",
+     "preferred_language": "tanglish"
+    },
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "items": [
+     {
+      "sku": "SKU8413",
+      "name": "Kurta",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  {
+   "label": "sandbox ndr: unknown reason/language",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/sandbox/ndr",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "reason_code": "NOT_A_REAL_CODE",
+    "language": "xx",
+    "customer_name": "X"
+   },
+   "latency_ms": 16,
+   "ts_ist": "2026-12-21T20:47:37+05:30",
+   "status": 201,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "ndr_id": "NDRS545B51DD",
+    "awb": "DLVSC625B82C",
+    "brand": "Wakefit",
+    "reason_code": "NOT_A_REAL_CODE",
+    "courier_remark": "Phone switched off, no answer at door",
+    "attempt_no": 2,
+    "attempted_at": "2026-12-21T15:17:37.201Z",
+    "payment_mode": "COD",
+    "cod_amount": 399,
+    "customer": {
+     "name": "X",
+     "phone": "9167021521",
+     "preferred_language": "xx"
+    },
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "items": [
+     {
+      "sku": "SKU8413",
+      "name": "Kurta",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  {
+   "label": "sandbox ndr: empty body",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/sandbox/ndr",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {},
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:47:39+05:30",
+   "status": 201,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "ndr_id": "NDRS715E58FB",
+    "awb": "DLVS109999D0",
+    "brand": "Wakefit",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "courier_remark": "Phone switched off, no answer at door",
+    "attempt_no": 2,
+    "attempted_at": "2026-12-21T15:17:39.630Z",
+    "payment_mode": "COD",
+    "cod_amount": 399,
+    "customer": {
+     "name": "Kavya Sharma",
+     "phone": "9167021521",
+     "preferred_language": null
+    },
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "items": [
+     {
+      "sku": "SKU8413",
+      "name": "Kurta",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  {
+   "label": "extra sandbox ndr",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/sandbox/ndr",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "customer_name": "Extra Probe"
+   },
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:47:42+05:30",
+   "status": 201,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "ndr_id": "NDRS4BC6D3BA",
+    "awb": "DLVSFD8E5EF5",
+    "brand": "Wakefit",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "courier_remark": "Phone switched off, no answer at door",
+    "attempt_no": 2,
+    "attempted_at": "2026-12-21T15:17:42.072Z",
+    "payment_mode": "COD",
+    "cod_amount": 399,
+    "customer": {
+     "name": "Extra Probe",
+     "phone": "9167021521",
+     "preferred_language": "en"
+    },
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "items": [
+     {
+      "sku": "SKU8413",
+      "name": "Kurta",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  {
+   "label": "sandbox NDR visible via awb filter?",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "awb": "DLVS2022811B"
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 16,
+   "ts_ist": "2026-12-21T20:47:44+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDRS896AF755",
+      "awb": "DLVS2022811B",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-21T15:17:25.057Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Asha Probe",
+       "phone": "9167021521",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ],
+      "status": "open"
+     }
+    ],
+    "page": 1,
+    "per_page": 1,
+    "total": 1,
+    "next_page": null
+   }
+  },
+  {
+   "label": "total after sandbox creates",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "open",
+    "per_page": 1
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 15,
+   "ts_ist": "2026-12-21T20:47:47+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDR95B800001",
+      "awb": "DLV95B8100000",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:41:26.579Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Kavya Sharma",
+       "phone": "9167021521",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     }
+    ],
+    "page": 1,
+    "per_page": 1,
+    "total": 2008,
+    "next_page": 2
+   }
+  },
+  {
+   "label": "shipment (sandbox)",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/shipments/DLVS2022811B",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:47:49+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVS2022811B",
+    "brand": "Wakefit",
+    "status": "NDR",
+    "payment_mode": "COD",
+    "cod_amount": 399,
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "next_attempt": null,
+    "opted_out": false,
+    "timeline": [
+     {
+      "at": "2026-12-21T15:17:25.057Z",
+      "event": "DELIVERY_FAILED",
+      "detail": "CUSTOMER_NOT_REACHABLE"
+     }
+    ]
+   }
+  },
+  {
+   "label": "shipment (seed)",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/shipments/DLV95B8100000",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:47:51+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLV95B8100000",
+    "brand": "Wakefit",
+    "status": "NDR",
+    "payment_mode": "COD",
+    "cod_amount": 399,
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "next_attempt": null,
+    "opted_out": false,
+    "timeline": [
+     {
+      "at": "2026-12-18T07:41:26.579Z",
+      "event": "DELIVERY_FAILED",
+      "detail": "CUSTOMER_NOT_REACHABLE"
+     }
+    ]
+   }
+  },
+  {
+   "label": "unknown shipment",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/shipments/DLVNOPE000",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:47:54+05:30",
+   "status": 404,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "NOT_FOUND",
+     "message": "No such shipment"
+    }
+   }
+  },
+  {
+   "label": "pincode 400013",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/pincodes/400013",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 16,
+   "ts_ist": "2026-12-21T20:47:56+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "pincode": "400013",
+    "valid": true,
+    "serviceable": true
+   }
+  },
+  {
+   "label": "pincode 110001",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/pincodes/110001",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 16,
+   "ts_ist": "2026-12-21T20:47:59+05:30",
+   "status": 500,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "INTERNAL",
+     "message": "Upstream timeout"
+    }
+   }
+  },
+  {
+   "label": "pincode 110001",
+   "attempt": 2,
+   "method": "GET",
+   "path": "/v1/pincodes/110001",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 32,
+   "ts_ist": "2026-12-21T20:48:01+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "pincode": "110001",
+    "valid": true,
+    "serviceable": false
+   }
+  },
+  {
+   "label": "pincode 600001",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/pincodes/600001",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 15,
+   "ts_ist": "2026-12-21T20:48:04+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "pincode": "600001",
+    "valid": true,
+    "serviceable": false
+   }
+  },
+  {
+   "label": "pincode 560001",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/pincodes/560001",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:48:06+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "pincode": "560001",
+    "valid": true,
+    "serviceable": false
+   }
+  },
+  {
+   "label": "pincode 744101",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/pincodes/744101",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 16,
+   "ts_ist": "2026-12-21T20:48:08+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "pincode": "744101",
+    "valid": true,
+    "serviceable": false
+   }
+  },
+  {
+   "label": "pincode 194101",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/pincodes/194101",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:48:11+05:30",
+   "status": 500,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "INTERNAL",
+     "message": "Upstream timeout"
+    }
+   }
+  },
+  {
+   "label": "pincode 194101",
+   "attempt": 2,
+   "method": "GET",
+   "path": "/v1/pincodes/194101",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:48:13+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "pincode": "194101",
+    "valid": true,
+    "serviceable": false
+   }
+  },
+  {
+   "label": "pincode 799001",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/pincodes/799001",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:48:16+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "pincode": "799001",
+    "valid": true,
+    "serviceable": false
+   }
+  },
+  {
+   "label": "pincode 000000",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/pincodes/000000",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:48:18+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "pincode": "000000",
+    "valid": true,
+    "serviceable": false
+   }
+  },
+  {
+   "label": "pincode 999999",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/pincodes/999999",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 32,
+   "ts_ist": "2026-12-21T20:48:21+05:30",
+   "status": 500,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "INTERNAL",
+     "message": "Upstream timeout"
+    }
+   }
+  },
+  {
+   "label": "pincode 999999",
+   "attempt": 2,
+   "method": "GET",
+   "path": "/v1/pincodes/999999",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 16,
+   "ts_ist": "2026-12-21T20:48:23+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "pincode": "999999",
+    "valid": true,
+    "serviceable": false
+   }
+  },
+  {
+   "label": "pincode 12345",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/pincodes/12345",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:48:26+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "pincode": "12345",
+    "valid": false,
+    "serviceable": false
+   }
+  },
+  {
+   "label": "pincode abcdef",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/pincodes/abcdef",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:48:28+05:30",
+   "status": 404,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "NOT_FOUND",
+     "message": "No such route"
+    }
+   }
+  },
+  {
+   "label": "reattempt invalid: yesterday",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVS2022811B/reattempt",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "date": "2026-12-20",
+    "slot": "morning",
+    "note": "probe"
+   },
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:48:30+05:30",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "BAD_DATE",
+     "message": "date must be between 2026-12-21 and 2026-12-24"
+    }
+   }
+  },
+  {
+   "label": "reattempt invalid: today+4",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVS2022811B/reattempt",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "date": "2026-12-25",
+    "slot": "morning",
+    "note": "probe"
+   },
+   "latency_ms": 15,
+   "ts_ist": "2026-12-21T20:48:33+05:30",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "BAD_DATE",
+     "message": "date must be between 2026-12-21 and 2026-12-24"
+    }
+   }
+  },
+  {
+   "label": "reattempt invalid: next Sunday 2026-12-27",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVS2022811B/reattempt",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "date": "2026-12-27",
+    "slot": "morning",
+    "note": "probe"
+   },
+   "latency_ms": 15,
+   "ts_ist": "2026-12-21T20:48:35+05:30",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "BAD_DATE",
+     "message": "date must be between 2026-12-21 and 2026-12-24"
+    }
+   }
+  },
+  {
+   "label": "reattempt invalid: invalid slot",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVS2022811B/reattempt",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "date": "2026-12-24",
+    "slot": "night",
+    "note": "probe"
+   },
+   "latency_ms": 16,
+   "ts_ist": "2026-12-21T20:48:38+05:30",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "BAD_SLOT",
+     "message": "slot must be morning, afternoon or evening"
+    }
+   }
+  },
+  {
+   "label": "reattempt invalid: bad date format",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVS2022811B/reattempt",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "date": "21-12-2026",
+    "slot": "morning"
+   },
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:48:40+05:30",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "BAD_DATE",
+     "message": "date must be between 2026-12-21 and 2026-12-24"
+    }
+   }
+  },
+  {
+   "label": "reattempt invalid: missing date",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVS2022811B/reattempt",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "slot": "morning"
+   },
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:48:43+05:30",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "BAD_DATE",
+     "message": "date must be between 2026-12-21 and 2026-12-24"
+    }
+   }
+  },
+  {
+   "label": "reattempt: malformed JSON",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVS2022811B/reattempt",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": "not json",
+   "latency_ms": 32,
+   "ts_ist": "2026-12-21T20:48:45+05:30",
+   "status": 400,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "BAD_JSON",
+     "message": "Body is not JSON"
+    }
+   }
+  },
+  {
+   "label": "reattempt valid without note (2026-12-24)",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVS2022811B/reattempt",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "date": "2026-12-24",
+    "slot": "evening"
+   },
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:48:47+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVS2022811B",
+    "status": "REATTEMPT_SCHEDULED",
+    "next_attempt": {
+     "date": "2026-12-24",
+     "slot": "evening"
+    },
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "payment_mode": "COD",
+    "payment_link": null,
+    "opted_out": false
+   }
+  },
+  {
+   "label": "second reattempt, different date (2026-12-21), no idem key",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVS2022811B/reattempt",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "date": "2026-12-21",
+    "slot": "morning",
+    "note": "customer asked"
+   },
+   "latency_ms": 15,
+   "ts_ist": "2026-12-21T20:48:50+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVS2022811B",
+    "status": "REATTEMPT_SCHEDULED",
+    "next_attempt": {
+     "date": "2026-12-21",
+     "slot": "morning"
+    },
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "payment_mode": "COD",
+    "payment_link": null,
+    "opted_out": false
+   }
+  },
+  {
+   "label": "third reattempt, identical body, no idem key (does TMS dedupe?)",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVS2022811B/reattempt",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "date": "2026-12-21",
+    "slot": "morning",
+    "note": "customer asked"
+   },
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:48:52+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVS2022811B",
+    "status": "REATTEMPT_SCHEDULED",
+    "next_attempt": {
+     "date": "2026-12-21",
+     "slot": "morning"
+    },
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "payment_mode": "COD",
+    "payment_link": null,
+    "opted_out": false
+   }
+  },
+  {
+   "label": "shipment after reattempts",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/shipments/DLVS2022811B",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:48:55+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVS2022811B",
+    "brand": "Wakefit",
+    "status": "REATTEMPT_SCHEDULED",
+    "payment_mode": "COD",
+    "cod_amount": 399,
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "next_attempt": {
+     "date": "2026-12-21",
+     "slot": "morning"
+    },
+    "opted_out": false,
+    "timeline": [
+     {
+      "at": "2026-12-21T15:17:25.057Z",
+      "event": "DELIVERY_FAILED",
+      "detail": "CUSTOMER_NOT_REACHABLE"
+     },
+     {
+      "at": "2026-12-21T15:18:47.661Z",
+      "event": "REATTEMPT_SCHEDULED",
+      "detail": "2026-12-24 evening"
+     },
+     {
+      "at": "2026-12-21T15:18:50.090Z",
+      "event": "REATTEMPT_SCHEDULED",
+      "detail": "2026-12-21 morning: customer asked"
+     },
+     {
+      "at": "2026-12-21T15:18:52.519Z",
+      "event": "REATTEMPT_SCHEDULED",
+      "detail": "2026-12-21 morning: customer asked"
+     }
+    ]
+   }
+  },
+  {
+   "label": "NDR after reattempt (status?)",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "awb": "DLVS2022811B"
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:48:57+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDRS896AF755",
+      "awb": "DLVS2022811B",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-21T15:17:25.057Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Asha Probe",
+       "phone": "9167021521",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ],
+      "status": "closed"
+     }
+    ],
+    "page": 1,
+    "per_page": 1,
+    "total": 1,
+    "next_page": null
+   }
+  },
+  {
+   "label": "closed list after writes",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "status": "closed"
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:49:00+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDRS896AF755",
+      "awb": "DLVS2022811B",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-21T15:17:25.057Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Asha Probe",
+       "phone": "9167021521",
+       "preferred_language": "en"
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     }
+    ],
+    "page": 1,
+    "per_page": 50,
+    "total": 1,
+    "next_page": null
+   }
+  },
+  {
+   "label": "idem: first call",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVSFD8E5EF5/reattempt",
+   "params": null,
+   "idempotency_key": "probe-419eed2d-f1f7-450a-847f-3dfd651c3d49",
+   "request_body": {
+    "date": "2026-12-24",
+    "slot": "afternoon",
+    "note": "idem test"
+   },
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:49:02+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVSFD8E5EF5",
+    "status": "REATTEMPT_SCHEDULED",
+    "next_attempt": {
+     "date": "2026-12-24",
+     "slot": "afternoon"
+    },
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "payment_mode": "COD",
+    "payment_link": null,
+    "opted_out": false
+   }
+  },
+  {
+   "label": "idem: replay same key + same body",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVSFD8E5EF5/reattempt",
+   "params": null,
+   "idempotency_key": "probe-419eed2d-f1f7-450a-847f-3dfd651c3d49",
+   "request_body": {
+    "date": "2026-12-24",
+    "slot": "afternoon",
+    "note": "idem test"
+   },
+   "latency_ms": 32,
+   "ts_ist": "2026-12-21T20:49:04+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVSFD8E5EF5",
+    "status": "REATTEMPT_SCHEDULED",
+    "next_attempt": {
+     "date": "2026-12-24",
+     "slot": "afternoon"
+    },
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "payment_mode": "COD",
+    "payment_link": null,
+    "opted_out": false
+   }
+  },
+  {
+   "label": "idem: same key + DIFFERENT body",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVSFD8E5EF5/reattempt",
+   "params": null,
+   "idempotency_key": "probe-419eed2d-f1f7-450a-847f-3dfd651c3d49",
+   "request_body": {
+    "date": "2026-12-24",
+    "slot": "morning",
+    "note": "idem test"
+   },
+   "latency_ms": 32,
+   "ts_ist": "2026-12-21T20:49:07+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVSFD8E5EF5",
+    "status": "REATTEMPT_SCHEDULED",
+    "next_attempt": {
+     "date": "2026-12-24",
+     "slot": "afternoon"
+    },
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "payment_mode": "COD",
+    "payment_link": null,
+    "opted_out": false
+   }
+  },
+  {
+   "label": "idem: same key, different AWB",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVS2022811B/reattempt",
+   "params": null,
+   "idempotency_key": "probe-419eed2d-f1f7-450a-847f-3dfd651c3d49",
+   "request_body": {
+    "date": "2026-12-24",
+    "slot": "afternoon",
+    "note": "idem test"
+   },
+   "latency_ms": 15,
+   "ts_ist": "2026-12-21T20:49:09+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVSFD8E5EF5",
+    "status": "REATTEMPT_SCHEDULED",
+    "next_attempt": {
+     "date": "2026-12-24",
+     "slot": "afternoon"
+    },
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "payment_mode": "COD",
+    "payment_link": null,
+    "opted_out": false
+   }
+  },
+  {
+   "label": "idem: timeline after replays",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/shipments/DLVSFD8E5EF5",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 15,
+   "ts_ist": "2026-12-21T20:49:12+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVSFD8E5EF5",
+    "brand": "Wakefit",
+    "status": "REATTEMPT_SCHEDULED",
+    "payment_mode": "COD",
+    "cod_amount": 399,
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "next_attempt": {
+     "date": "2026-12-24",
+     "slot": "afternoon"
+    },
+    "opted_out": false,
+    "timeline": [
+     {
+      "at": "2026-12-21T15:17:42.072Z",
+      "event": "DELIVERY_FAILED",
+      "detail": "CUSTOMER_NOT_REACHABLE"
+     },
+     {
+      "at": "2026-12-21T15:19:02.266Z",
+      "event": "REATTEMPT_SCHEDULED",
+      "detail": "2026-12-24 afternoon: idem test"
+     }
+    ]
+   }
+  },
+  {
+   "label": "idem: payment-mode first",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVSFD8E5EF5/payment-mode",
+   "params": null,
+   "idempotency_key": "probe-584e300b-731b-42e9-a47d-6980dc7dde5f",
+   "request_body": {
+    "mode": "prepaid"
+   },
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:49:14+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVSFD8E5EF5",
+    "status": "REATTEMPT_SCHEDULED",
+    "next_attempt": {
+     "date": "2026-12-24",
+     "slot": "afternoon"
+    },
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "payment_mode": "PREPAID_PENDING",
+    "payment_link": "https://pay.dellivery.example/DLVSFD8E5EF5",
+    "opted_out": false
+   }
+  },
+  {
+   "label": "idem: payment-mode replay",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVSFD8E5EF5/payment-mode",
+   "params": null,
+   "idempotency_key": "probe-584e300b-731b-42e9-a47d-6980dc7dde5f",
+   "request_body": {
+    "mode": "prepaid"
+   },
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:49:17+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVSFD8E5EF5",
+    "status": "REATTEMPT_SCHEDULED",
+    "next_attempt": {
+     "date": "2026-12-24",
+     "slot": "afternoon"
+    },
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "payment_mode": "PREPAID_PENDING",
+    "payment_link": "https://pay.dellivery.example/DLVSFD8E5EF5",
+    "opted_out": false
+   }
+  },
+  {
+   "label": "address: missing pincode",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVS41AE3055/address",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "line1": "12, MG Road",
+    "landmark": "Near Metro",
+    "city": "Bengaluru"
+   },
+   "latency_ms": 15,
+   "ts_ist": "2026-12-21T20:49:19+05:30",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "BAD_PINCODE",
+     "message": "pincode must be 6 digits"
+    }
+   }
+  },
+  {
+   "label": "address: bad pincode format",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVS41AE3055/address",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "line1": "12, MG Road",
+    "landmark": "Near Metro",
+    "city": "Bengaluru",
+    "pincode": "12345"
+   },
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:49:21+05:30",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "BAD_PINCODE",
+     "message": "pincode must be 6 digits"
+    }
+   }
+  },
+  {
+   "label": "address: unknown pincode",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVS41AE3055/address",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "line1": "12, MG Road",
+    "landmark": "Near Metro",
+    "city": "Nowhere",
+    "pincode": "999999"
+   },
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:49:24+05:30",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "NOT_SERVICEABLE",
+     "message": "We do not deliver to this pincode"
+    }
+   }
+  },
+  {
+   "label": "address: valid",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVS41AE3055/address",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "line1": "12, MG Road",
+    "landmark": "Near Metro",
+    "city": "Bengaluru",
+    "pincode": "560001"
+   },
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:49:26+05:30",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "NOT_SERVICEABLE",
+     "message": "We do not deliver to this pincode"
+    }
+   }
+  },
+  {
+   "label": "shipment after address (needs reattempt?)",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/shipments/DLVS41AE3055",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 16,
+   "ts_ist": "2026-12-21T20:49:29+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVS41AE3055",
+    "brand": "Wakefit",
+    "status": "NDR",
+    "payment_mode": "COD",
+    "cod_amount": 399,
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "next_attempt": null,
+    "opted_out": false,
+    "timeline": [
+     {
+      "at": "2026-12-21T15:17:27.488Z",
+      "event": "DELIVERY_FAILED",
+      "detail": "COD_NOT_READY"
+     }
+    ]
+   }
+  },
+  {
+   "label": "reattempt after address update",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVS41AE3055/reattempt",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "date": "2026-12-24",
+    "slot": "morning",
+    "note": "after address fix"
+   },
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:49:31+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVS41AE3055",
+    "status": "REATTEMPT_SCHEDULED",
+    "next_attempt": {
+     "date": "2026-12-24",
+     "slot": "morning"
+    },
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "payment_mode": "COD",
+    "payment_link": null,
+    "opted_out": false
+   }
+  },
+  {
+   "label": "shipment after address + reattempt",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/shipments/DLVS41AE3055",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:49:34+05:30",
+   "status": 500,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "INTERNAL",
+     "message": "Upstream timeout"
+    }
+   }
+  },
+  {
+   "label": "shipment after address + reattempt",
+   "attempt": 2,
+   "method": "GET",
+   "path": "/v1/shipments/DLVS41AE3055",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 16,
+   "ts_ist": "2026-12-21T20:49:36+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVS41AE3055",
+    "brand": "Wakefit",
+    "status": "REATTEMPT_SCHEDULED",
+    "payment_mode": "COD",
+    "cod_amount": 399,
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "next_attempt": {
+     "date": "2026-12-24",
+     "slot": "morning"
+    },
+    "opted_out": false,
+    "timeline": [
+     {
+      "at": "2026-12-21T15:17:27.488Z",
+      "event": "DELIVERY_FAILED",
+      "detail": "COD_NOT_READY"
+     },
+     {
+      "at": "2026-12-21T15:19:31.422Z",
+      "event": "REATTEMPT_SCHEDULED",
+      "detail": "2026-12-24 morning: after address fix"
+     }
+    ]
+   }
+  },
+  {
+   "label": "payment-mode cod (invalid?)",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVS934C662F/payment-mode",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "mode": "cod"
+   },
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:49:38+05:30",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "BAD_MODE",
+     "message": "Only prepaid is supported"
+    }
+   }
+  },
+  {
+   "label": "payment-mode prepaid",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVS934C662F/payment-mode",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "mode": "prepaid"
+   },
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:49:41+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVS934C662F",
+    "status": "NDR",
+    "next_attempt": null,
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "payment_mode": "PREPAID_PENDING",
+    "payment_link": "https://pay.dellivery.example/DLVS934C662F",
+    "opted_out": false
+   }
+  },
+  {
+   "label": "payment-mode prepaid again (no idem key)",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVS934C662F/payment-mode",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "mode": "prepaid"
+   },
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:49:43+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVS934C662F",
+    "status": "NDR",
+    "next_attempt": null,
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "payment_mode": "PREPAID_PENDING",
+    "payment_link": "https://pay.dellivery.example/DLVS934C662F",
+    "opted_out": false
+   }
+  },
+  {
+   "label": "shipment after payment-mode",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/shipments/DLVS934C662F",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:49:46+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVS934C662F",
+    "brand": "Wakefit",
+    "status": "NDR",
+    "payment_mode": "PREPAID_PENDING",
+    "cod_amount": 399,
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "next_attempt": null,
+    "opted_out": false,
+    "timeline": [
+     {
+      "at": "2026-12-21T15:17:29.916Z",
+      "event": "DELIVERY_FAILED",
+      "detail": "CUSTOMER_REFUSED"
+     },
+     {
+      "at": "2026-12-21T15:19:41.152Z",
+      "event": "PAYMENT_LINK_SENT",
+      "detail": "https://pay.dellivery.example/DLVS934C662F"
+     },
+     {
+      "at": "2026-12-21T15:19:43.579Z",
+      "event": "PAYMENT_LINK_SENT",
+      "detail": "https://pay.dellivery.example/DLVS934C662F"
+     }
+    ],
+    "payment_link": "https://pay.dellivery.example/DLVS934C662F"
+   }
+  },
+  {
+   "label": "rto without reason",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVS3C43215C/rto",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {},
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:49:48+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVS3C43215C",
+    "status": "RTO_CONFIRMED",
+    "next_attempt": null,
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "payment_mode": "COD",
+    "payment_link": null,
+    "opted_out": false
+   }
+  },
+  {
+   "label": "rto with reason",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVS3C43215C/rto",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "reason": "customer denied ordering"
+   },
+   "latency_ms": 15,
+   "ts_ist": "2026-12-21T20:49:51+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVS3C43215C",
+    "status": "RTO_CONFIRMED",
+    "next_attempt": null,
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "payment_mode": "COD",
+    "payment_link": null,
+    "opted_out": false
+   }
+  },
+  {
+   "label": "rto again",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVS3C43215C/rto",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "reason": "customer denied ordering"
+   },
+   "latency_ms": 32,
+   "ts_ist": "2026-12-21T20:49:53+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVS3C43215C",
+    "status": "RTO_CONFIRMED",
+    "next_attempt": null,
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "payment_mode": "COD",
+    "payment_link": null,
+    "opted_out": false
+   }
+  },
+  {
+   "label": "reattempt after RTO",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVS3C43215C/reattempt",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "date": "2026-12-24",
+    "slot": "morning"
+   },
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:49:55+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVS3C43215C",
+    "status": "REATTEMPT_SCHEDULED",
+    "next_attempt": {
+     "date": "2026-12-24",
+     "slot": "morning"
+    },
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "payment_mode": "COD",
+    "payment_link": null,
+    "opted_out": false
+   }
+  },
+  {
+   "label": "address after RTO",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVS3C43215C/address",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "line1": "1 A St",
+    "landmark": "x",
+    "city": "Delhi",
+    "pincode": "110001"
+   },
+   "latency_ms": 32,
+   "ts_ist": "2026-12-21T20:49:58+05:30",
+   "status": 422,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "NOT_SERVICEABLE",
+     "message": "We do not deliver to this pincode"
+    }
+   }
+  },
+  {
+   "label": "shipment after RTO",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/shipments/DLVS3C43215C",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:50:00+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVS3C43215C",
+    "brand": "Wakefit",
+    "status": "REATTEMPT_SCHEDULED",
+    "payment_mode": "COD",
+    "cod_amount": 399,
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "next_attempt": {
+     "date": "2026-12-24",
+     "slot": "morning"
+    },
+    "opted_out": false,
+    "timeline": [
+     {
+      "at": "2026-12-21T15:17:32.346Z",
+      "event": "DELIVERY_FAILED",
+      "detail": "FUTURE_DELIVERY_REQUESTED"
+     },
+     {
+      "at": "2026-12-21T15:19:48.459Z",
+      "event": "RTO_CONFIRMED",
+      "detail": ""
+     },
+     {
+      "at": "2026-12-21T15:19:50.888Z",
+      "event": "RTO_CONFIRMED",
+      "detail": "customer denied ordering"
+     },
+     {
+      "at": "2026-12-21T15:19:53.316Z",
+      "event": "RTO_CONFIRMED",
+      "detail": "customer denied ordering"
+     },
+     {
+      "at": "2026-12-21T15:19:55.761Z",
+      "event": "REATTEMPT_SCHEDULED",
+      "detail": "2026-12-24 morning"
+     }
+    ]
+   }
+  },
+  {
+   "label": "opt-out",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVSC2C366A9/opt-out",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {},
+   "latency_ms": 16,
+   "ts_ist": "2026-12-21T20:50:03+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVSC2C366A9",
+    "status": "NDR",
+    "next_attempt": null,
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "payment_mode": "COD",
+    "payment_link": null,
+    "opted_out": true
+   }
+  },
+  {
+   "label": "opt-out again",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVSC2C366A9/opt-out",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {},
+   "latency_ms": 32,
+   "ts_ist": "2026-12-21T20:50:05+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVSC2C366A9",
+    "status": "NDR",
+    "next_attempt": null,
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "payment_mode": "COD",
+    "payment_link": null,
+    "opted_out": true
+   }
+  },
+  {
+   "label": "reattempt after opt-out",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVSC2C366A9/reattempt",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "date": "2026-12-24",
+    "slot": "morning"
+   },
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:50:08+05:30",
+   "status": 409,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "OPTED_OUT",
+     "message": "Customer opted out of messages"
+    }
+   }
+  },
+  {
+   "label": "shipment after opt-out",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/shipments/DLVSC2C366A9",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 16,
+   "ts_ist": "2026-12-21T20:50:10+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "awb": "DLVSC2C366A9",
+    "brand": "Wakefit",
+    "status": "NDR",
+    "payment_mode": "COD",
+    "cod_amount": 399,
+    "address": {
+     "line1": "108, Civil Lines",
+     "city": "Mumbai",
+     "pincode": "400013"
+    },
+    "next_attempt": null,
+    "opted_out": true,
+    "timeline": [
+     {
+      "at": "2026-12-21T15:17:34.774Z",
+      "event": "DELIVERY_FAILED",
+      "detail": "ADDRESS_ISSUE"
+     },
+     {
+      "at": "2026-12-21T15:20:03.062Z",
+      "event": "CUSTOMER_OPTED_OUT",
+      "detail": ""
+     },
+     {
+      "at": "2026-12-21T15:20:05.491Z",
+      "event": "CUSTOMER_OPTED_OUT",
+      "detail": ""
+     }
+    ]
+   }
+  },
+  {
+   "label": "reattempt unknown awb",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/shipments/DLVNOPE000/reattempt",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "date": "2026-12-24",
+    "slot": "morning"
+   },
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:50:12+05:30",
+   "status": 404,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "NOT_FOUND",
+     "message": "No such shipment"
+    }
+   }
+  },
+  {
+   "label": "register webhook",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/webhooks",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "url": "https://example.invalid/tms-webhook"
+   },
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:50:15+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "url": "https://example.invalid/tms-webhook"
+   }
+  },
+  {
+   "label": "register invalid webhook",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/webhooks",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {
+    "url": "not-a-url"
+   },
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:50:17+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "url": "not-a-url"
+   }
+  },
+  {
+   "label": "register webhook without url",
+   "attempt": 1,
+   "method": "POST",
+   "path": "/v1/webhooks",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": {},
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:50:20+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {}
+  },
+  {
+   "label": "list webhooks (undocumented)",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/webhooks",
+   "params": null,
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:50:22+05:30",
+   "status": 404,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "NOT_FOUND",
+     "message": "No such route"
+    }
+   }
+  },
+  {
+   "label": "burst 1",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "per_page": 1
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:50:22+05:30",
+   "status": 500,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "error": {
+     "code": "INTERNAL",
+     "message": "Upstream timeout"
+    }
+   }
+  },
+  {
+   "label": "burst 2",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "per_page": 1
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:50:22+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDR95B800001",
+      "awb": "DLV95B8100000",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:41:26.579Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Kavya Sharma",
+       "phone": "9167021521",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     }
+    ],
+    "page": 1,
+    "per_page": 1,
+    "total": 2004,
+    "next_page": 2
+   }
+  },
+  {
+   "label": "burst 3",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "per_page": 1
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:50:22+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDR95B800001",
+      "awb": "DLV95B8100000",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:41:26.579Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Kavya Sharma",
+       "phone": "9167021521",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     }
+    ],
+    "page": 1,
+    "per_page": 1,
+    "total": 2004,
+    "next_page": 2
+   }
+  },
+  {
+   "label": "burst 4",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "per_page": 1
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:50:22+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDR95B800001",
+      "awb": "DLV95B8100000",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:41:26.579Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Kavya Sharma",
+       "phone": "9167021521",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     }
+    ],
+    "page": 1,
+    "per_page": 1,
+    "total": 2004,
+    "next_page": 2
+   }
+  },
+  {
+   "label": "burst 5",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "per_page": 1
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 32,
+   "ts_ist": "2026-12-21T20:50:22+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDR95B800001",
+      "awb": "DLV95B8100000",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:41:26.579Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Kavya Sharma",
+       "phone": "9167021521",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     }
+    ],
+    "page": 1,
+    "per_page": 1,
+    "total": 2004,
+    "next_page": 2
+   }
+  },
+  {
+   "label": "burst 6",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "per_page": 1
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:50:22+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDR95B800001",
+      "awb": "DLV95B8100000",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:41:26.579Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Kavya Sharma",
+       "phone": "9167021521",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     }
+    ],
+    "page": 1,
+    "per_page": 1,
+    "total": 2004,
+    "next_page": 2
+   }
+  },
+  {
+   "label": "burst 7",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "per_page": 1
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 15,
+   "ts_ist": "2026-12-21T20:50:22+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDR95B800001",
+      "awb": "DLV95B8100000",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:41:26.579Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Kavya Sharma",
+       "phone": "9167021521",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     }
+    ],
+    "page": 1,
+    "per_page": 1,
+    "total": 2004,
+    "next_page": 2
+   }
+  },
+  {
+   "label": "burst 8",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "per_page": 1
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:50:22+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDR95B800001",
+      "awb": "DLV95B8100000",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:41:26.579Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Kavya Sharma",
+       "phone": "9167021521",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     }
+    ],
+    "page": 1,
+    "per_page": 1,
+    "total": 2004,
+    "next_page": 2
+   }
+  },
+  {
+   "label": "burst 9",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "per_page": 1
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 32,
+   "ts_ist": "2026-12-21T20:50:23+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDR95B800001",
+      "awb": "DLV95B8100000",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:41:26.579Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Kavya Sharma",
+       "phone": "9167021521",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     }
+    ],
+    "page": 1,
+    "per_page": 1,
+    "total": 2004,
+    "next_page": 2
+   }
+  },
+  {
+   "label": "burst 10",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "per_page": 1
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:50:23+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDR95B800001",
+      "awb": "DLV95B8100000",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:41:26.579Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Kavya Sharma",
+       "phone": "9167021521",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     }
+    ],
+    "page": 1,
+    "per_page": 1,
+    "total": 2004,
+    "next_page": 2
+   }
+  },
+  {
+   "label": "burst 11",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "per_page": 1
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:50:23+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDR95B800001",
+      "awb": "DLV95B8100000",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:41:26.579Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Kavya Sharma",
+       "phone": "9167021521",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     }
+    ],
+    "page": 1,
+    "per_page": 1,
+    "total": 2004,
+    "next_page": 2
+   }
+  },
+  {
+   "label": "burst 12",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "per_page": 1
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 16,
+   "ts_ist": "2026-12-21T20:50:23+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDR95B800001",
+      "awb": "DLV95B8100000",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:41:26.579Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Kavya Sharma",
+       "phone": "9167021521",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     }
+    ],
+    "page": 1,
+    "per_page": 1,
+    "total": 2004,
+    "next_page": 2
+   }
+  },
+  {
+   "label": "burst 13",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "per_page": 1
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 47,
+   "ts_ist": "2026-12-21T20:50:23+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDR95B800001",
+      "awb": "DLV95B8100000",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:41:26.579Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Kavya Sharma",
+       "phone": "9167021521",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     }
+    ],
+    "page": 1,
+    "per_page": 1,
+    "total": 2004,
+    "next_page": 2
+   }
+  },
+  {
+   "label": "burst 14",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "per_page": 1
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 15,
+   "ts_ist": "2026-12-21T20:50:23+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDR95B800001",
+      "awb": "DLV95B8100000",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:41:26.579Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Kavya Sharma",
+       "phone": "9167021521",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     }
+    ],
+    "page": 1,
+    "per_page": 1,
+    "total": 2004,
+    "next_page": 2
+   }
+  },
+  {
+   "label": "burst 15",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "per_page": 1
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 32,
+   "ts_ist": "2026-12-21T20:50:23+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDR95B800001",
+      "awb": "DLV95B8100000",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:41:26.579Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Kavya Sharma",
+       "phone": "9167021521",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     }
+    ],
+    "page": 1,
+    "per_page": 1,
+    "total": 2004,
+    "next_page": 2
+   }
+  },
+  {
+   "label": "burst 16",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "per_page": 1
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 46,
+   "ts_ist": "2026-12-21T20:50:23+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDR95B800001",
+      "awb": "DLV95B8100000",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:41:26.579Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Kavya Sharma",
+       "phone": "9167021521",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     }
+    ],
+    "page": 1,
+    "per_page": 1,
+    "total": 2004,
+    "next_page": 2
+   }
+  },
+  {
+   "label": "burst 17",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "per_page": 1
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 16,
+   "ts_ist": "2026-12-21T20:50:23+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDR95B800001",
+      "awb": "DLV95B8100000",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:41:26.579Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Kavya Sharma",
+       "phone": "9167021521",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     }
+    ],
+    "page": 1,
+    "per_page": 1,
+    "total": 2004,
+    "next_page": 2
+   }
+  },
+  {
+   "label": "burst 18",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "per_page": 1
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:50:23+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDR95B800001",
+      "awb": "DLV95B8100000",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:41:26.579Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Kavya Sharma",
+       "phone": "9167021521",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     }
+    ],
+    "page": 1,
+    "per_page": 1,
+    "total": 2004,
+    "next_page": 2
+   }
+  },
+  {
+   "label": "burst 19",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "per_page": 1
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 16,
+   "ts_ist": "2026-12-21T20:50:23+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDR95B800001",
+      "awb": "DLV95B8100000",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:41:26.579Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Kavya Sharma",
+       "phone": "9167021521",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     }
+    ],
+    "page": 1,
+    "per_page": 1,
+    "total": 2004,
+    "next_page": 2
+   }
+  },
+  {
+   "label": "burst 20",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "per_page": 1
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:50:23+05:30",
+   "status": 200,
+   "headers": {
+    "content-type": "application/json"
+   },
+   "response": {
+    "data": [
+     {
+      "ndr_id": "NDR95B800001",
+      "awb": "DLV95B8100000",
+      "brand": "Wakefit",
+      "reason_code": "CUSTOMER_NOT_REACHABLE",
+      "courier_remark": "Phone switched off, no answer at door",
+      "attempt_no": 2,
+      "attempted_at": "2026-12-18T07:41:26.579Z",
+      "payment_mode": "COD",
+      "cod_amount": 399,
+      "customer": {
+       "name": "Kavya Sharma",
+       "phone": "9167021521",
+       "preferred_language": null
+      },
+      "address": {
+       "line1": "108, Civil Lines",
+       "city": "Mumbai",
+       "pincode": "400013"
+      },
+      "items": [
+       {
+        "sku": "SKU8413",
+        "name": "Kurta",
+        "qty": 1
+       }
+      ]
+     }
+    ],
+    "page": 1,
+    "per_page": 1,
+    "total": 2004,
+    "next_page": 2
+   }
+  },
+  {
+   "label": "burst 21",
+   "attempt": 1,
+   "method": "GET",
+   "path": "/v1/ndr",
+   "params": {
+    "per_page": 1
+   },
+   "idempotency_key": null,
+   "request_body": null,
+   "latency_ms": 31,
+   "ts_ist": "2026-12-21T20:50:23+05:30",
+   "status": 429,
+   "headers": {
+    "content-type": "application/json",
+    "retry-after": "37"
+   },
+   "response": {
+    "error": {
+     "code": "RATE_LIMITED",
+     "message": "Too many requests"
+    }
+   }
+  }
+ ]
+}
