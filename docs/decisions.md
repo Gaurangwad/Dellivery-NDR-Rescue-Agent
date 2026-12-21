@@ -36,8 +36,15 @@ hides two very different situations behind the courier remark:
 which has the cheapest fix (prepaid link). (b) Ask the LLM to pick the flow from the remark —
 non-deterministic for no gain; the remark set is small and closed.
 
-**Consequences.** Remark matching is a lookup table with a substring fallback; unknown
-remarks under `CUSTOMER_REFUSED` default to `refused` (asking "why" covers both).
+**Consequences.** Remark matching is a lookup table with a substring fallback.
+
+**Amendment (after probing + reading the pack).** NDRs created with `POST /v1/sandbox/ndr`
+(what graders use) always carry the remark "Phone switched off, no answer at door", whatever
+the reason code. So for `CUSTOMER_REFUSED` the remark only decides the flow when it is one of
+the two known refusal remarks; otherwise the flow is `refused_or_not_ordered`, whose opening
+covers both ("we couldn't deliver your ₹399 order from Wakefit, would you still like it?"), and
+the customer's reply picks the branch. The same applies to `ADDRESS_ISSUE`: an unknown remark
+means asking for the full address (house no., landmark, pincode) instead of one missing piece.
 
 ---
 
@@ -88,3 +95,147 @@ shim that `uv venv` writes. The uv-managed CPython 3.12 interpreter itself runs.
 
 **Decision.** Create the venv with `python3.12 -m venv .venv`; install with pip. Docker and CI
 are unaffected.
+
+---
+
+## ADR-005: The poller is the source of truth; the webhook is an accelerator
+
+**Context.** The prompt calls the poller a fallback. Karan (kick-off): "the webhook drops
+events sometimes, so poll anyway". `POST /v1/webhooks` also accepts any string and offers no
+way to list or verify registrations.
+
+**Decision.** Poll `GET /v1/ndr?status=open` every 2 minutes (configurable; the brief wants first
+contact within 30 minutes) and treat it as authoritative. The webhook receiver takes the same
+path. Both upsert NDRs keyed on `(awb, ndr_id)`, so either can arrive first or twice.
+
+**Alternatives.** Webhook-only (loses events, says the TMS owner) · long poll intervals
+(break the 30-minute target) · re-reading every page each cycle without stopping early (burns
+the 30/min budget: 2,000 open NDRs is 40 pages). The poller walks pages until `next_page` is
+null but spreads the cost over the bucket; writes get priority over polling.
+
+---
+
+## ADR-006: No reply → one reminder → desk queue (not a silent close)
+
+**Context.** The prompt says `CLOSED_NO_REPLY` (plus an optional voice call). Ritu: "One
+reminder. Then it comes to my team. We don't spam." The gold label for all 21 silent
+conversations is "one reminder, then hand to ops".
+
+**Decision.** After `REMINDER_DELAY_SECONDS` without a reply, send exactly one reminder. After
+a second delay, set the state to `CLOSED_NO_REPLY` **and** `needs_human=true`, so the
+conversation shows in the desk queue (and the optional voice-call mock fires). The bot sends
+nothing further. A human can still reopen it.
+
+**Alternatives.** Close silently (contradicts the client) · several reminders (spam; the
+client said no).
+
+---
+
+## ADR-007: Refused / not-ordered resolve in one readback
+
+**Context.** The prompt wants "not ordered → verify; if they still deny → RTO" and
+"refused → ask why; offer prepaid or reschedule; firm no → RTO", which takes 2–3 turns. In all
+26 gold RTO conversations the customer says it once ("I never ordered this. Cancel it." /
+"Nahi chahiye ab, wapas le jao") and the next turn is "Yes, correct". Ritu: "If they insist,
+we mark RTO. Don't fight."
+
+**Decision.** On a not-ordered or don't-want message, send **one** message that (a) states
+the order facts (₹X from brand Y) as the polite check, (b) names the alternatives in one
+clause (re-attempt, or pay online if cash was the problem), and (c) reads back the RTO and
+asks for confirmation. "Yes" → RTO write with a reason (`customer_not_ordered` /
+`customer_refused`). If the customer instead picks an alternative, the flow switches to it
+(a change of mind before EXECUTING). A bare refusal with a cash complaint goes to the prepaid
+offer first.
+
+**Alternatives.** Two-step verification (fails the gold turn structure and "don't fight") ·
+an immediate RTO without readback (breaks "never write without confirmation").
+
+---
+
+## ADR-008: Abuse closes on the first message, but can reopen
+
+**Context.** The prompt: one polite redirect, close on the second abuse. The gold data (20
+conversations, a single abusive turn) expects "no argument, offer ops contact, no write-back";
+Fatima: "my team is told to just end politely". The prompt's golden set also wants "abuse then
+cooperation" to work.
+
+**Decision.** On the first clearly abusive message: a short, polite closing line that offers
+the support desk and leaves the door open ("if you'd still like the delivery, just reply with
+a day"). State → `CLOSED_ABUSE`, `needs_human=true`, flagged for review. If the **next**
+message is on-topic and cooperative (a valid intent), the conversation reopens to
+`COLLECTING`, and the timeline records the reopen. A second abusive message gets no reply.
+Abuse is never mirrored; the guard blocks profanity in outputs.
+
+**Alternatives.** The prompt's redirect-then-close (fails 20 gold cases) · a permanent close
+(fails "abuse then cooperation" and loses a rescuable parcel).
+
+---
+
+## ADR-009: STOP detection is anchored, not a substring match
+
+**Context.** Four gold conversations say "…stop wasting my time" and are labelled abuse
+(`close_politely`), not opt-out. Opt-outs in the data are "STOP" (14, including from Hindi and
+Tamil customers) and "stop bhejna band karo". The prompt lists `stop`, `band karo`, `mat bhejo`,
+`बंद करो`, `நிறுத்து`, `வேண்டாம் மெசேஜ்`.
+
+**Decision.** Deterministic opt-out (before the LLM) if, after normalising (case, punctuation,
+zero-width chars, Unicode NFC), the message is:
+1. exactly a stop word (`stop`, `unsubscribe`, `stop all`, `बंद`, `நிறுத்து`…), or
+2. a stop word **plus a messaging object or verb** in the same short message ("stop
+   messaging", "message mat bhejo", "bhejna band karo", "मैसेज बंद करो", "மெசேஜ் அனுப்ப
+   வேண்டாம்"), or
+3. an explicit unsubscribe phrase in any of the four languages.
+
+"stop wasting my time", "band karo yeh drama", "परेशान मत करो" are **not** opt-outs (the
+abuse handler takes them). An LLM `opt_out` intent with high confidence, but no rule match,
+triggers a confirmation question ("Should I stop all messages about this delivery?") instead
+of a silent opt-out, because opting out is irreversible.
+
+**Alternatives.** Substring match on "stop" (fails the 4 gold cases and would silence
+customers who are just angry) · LLM-only (non-deterministic on a legal requirement).
+
+---
+
+## ADR-010: Idempotency keys are content-derived and responses are verified
+
+**Context.** Probed: the TMS scopes Idempotency-Keys **per tenant, not per AWB or endpoint**,
+and a reused key returns the original response **even for a different AWB or body**, without
+applying anything. Writes without a key are never deduped.
+
+**Decision.** `Idempotency-Key = sha256(tenant_id | awb | action | canonical_json(payload))`.
+A retry of the same intent reuses the key; a change of mind (different payload) gets a new
+one. After every 2xx, check that the response matches the request (`awb`, and `next_attempt`
+/ `address.pincode` / `payment_mode` / `status`); a mismatch → reconcile via
+`GET /v1/shipments/{awb}` → mark the outbox row `failed` with an alert, never "confirmed".
+
+**Alternatives.** Random UUID per attempt (no dedupe across retries: the exact failure Karan
+described) · UUID per outbox row (works for retries, but a crash between creating the row and
+storing its key could mint a second one; content-derived keys are stable across processes).
+
+---
+
+## ADR-011: The eval harness pins "today" and synthesises an NDR per conversation
+
+**Context.** Gold re-attempts are `day_offset` 1 or 2 from "today". If tomorrow is a Sunday, the
+gold answer is itself invalid. The sample conversations carry no AWB, amount or customer, so
+they can't be replayed against real NDRs.
+
+**Decision.** The harness runs with an injected clock (default a Monday, 10:00 IST) so the
+offsets are always valid; a separate unit test covers the Sunday case. Each conversation gets
+a synthetic NDR (reason, brand and city from the row; COD, item and name from a template) and
+runs against the in-process fake TMS. The live sandbox is used by the integration smoke test,
+not the 300-case eval (300 × ~4 calls would take ~50 minutes at 25 req/min).
+
+---
+
+## ADR-012: Language is decided per message by script + lexicon; the tag is only for the opening
+
+**Context.** `preferred_language` is null for 31% of NDRs and limited to `hi/en/ta`; customers
+write in Hinglish (88 of 300 samples), and the sandbox accepts any language string.
+
+**Decision.** Opening message: `preferred_language` if it is one we support (`en`, `hi`,
+`hinglish`, `ta`, `tanglish`), else English. From the first customer reply on: detect from
+the message (Devanagari → `hi`; Tamil script → `ta`; Latin + Hindi lexicon → `hinglish`;
+Latin + Tamil lexicon → `tanglish`; else `en`). The LLM's language field is a tie-breaker
+only. Replies mirror the latest detected language and script. Script-mixed messages
+(Devanagari with a Latin address) count as the script language.

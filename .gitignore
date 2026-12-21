@@ -29,3 +29,6 @@ web/*/dist/
 Thumbs.db
 .idea/
 .vscode/
+
+# Client pack (kept out of the public repo until the owner decides; see README)
+pack/
