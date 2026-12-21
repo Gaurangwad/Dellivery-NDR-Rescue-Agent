@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import collections
 import datetime as dt
+import itertools
 import json
 import random
 import re
@@ -175,8 +176,18 @@ def run_extra_only() -> tuple[Recorder, dict[str, Any], str]:
     p = Probe(rec)
     facts: dict[str, Any] = {}
     rec.section("Tenant creation")
-    p.key = body(p.call("POST", "/v1/sandbox/tenants", label="create tenant", json_body={"name": "probe-extra"}, auth=False))["api_key"]
-    events = body(p.call("GET", "/v1/ndr", params={"status": "open"}, label="first page for seed pincodes"))["data"]
+    p.key = body(
+        p.call(
+            "POST",
+            "/v1/sandbox/tenants",
+            label="create tenant",
+            json_body={"name": "probe-extra"},
+            auth=False,
+        )
+    )["api_key"]
+    events = body(p.call("GET", "/v1/ndr", params={"status": "open"}, label="first page for seed pincodes"))[
+        "data"
+    ]
     extra_experiments(p, facts, events)
     facts["status_counts"] = dict(rec.status_counts)
     return rec, facts, p.key
@@ -188,11 +199,19 @@ def run(skip_burst: bool) -> tuple[Recorder, dict[str, Any], str]:
     facts: dict[str, Any] = {}
 
     rec.section("Tenant creation")
-    r = p.call("POST", "/v1/sandbox/tenants", label="create tenant", json_body={"name": f"probe-{uuid.uuid4().hex[:6]}"}, auth=False)
+    r = p.call(
+        "POST",
+        "/v1/sandbox/tenants",
+        label="create tenant",
+        json_body={"name": f"probe-{uuid.uuid4().hex[:6]}"},
+        auth=False,
+    )
     tenant = body(r)
     p.key = tenant["api_key"]
     facts["tenant_response_keys"] = sorted(tenant.keys())
-    p.call("POST", "/v1/sandbox/tenants", label="create tenant: empty body", json_body={}, auth=False, retries=2)
+    p.call(
+        "POST", "/v1/sandbox/tenants", label="create tenant: empty body", json_body={}, auth=False, retries=2
+    )
 
     rec.section("Auth errors")
     saved, p.key = p.key, "tms_invalid"
@@ -213,13 +232,22 @@ def run(skip_burst: bool) -> tuple[Recorder, dict[str, Any], str]:
     events: list[dict[str, Any]] = []
     page: int | None = 1
     while page is not None:
-        b = body(p.call("GET", "/v1/ndr", params={"status": "open", "page": page, "per_page": 100}, label=f"walk page {page}"))
+        b = body(
+            p.call(
+                "GET",
+                "/v1/ndr",
+                params={"status": "open", "page": page, "per_page": 100},
+                label=f"walk page {page}",
+            )
+        )
         events.extend(b["data"])
         page = b.get("next_page")
     facts["walked_events"] = len(events)
     reasons = collections.Counter(e["reason_code"] for e in events)
     facts["reason_codes"] = dict(reasons.most_common())
-    facts["preferred_language"] = dict(collections.Counter(str(e["customer"].get("preferred_language")) for e in events).most_common())
+    facts["preferred_language"] = dict(
+        collections.Counter(str(e["customer"].get("preferred_language")) for e in events).most_common()
+    )
     facts["brands"] = dict(collections.Counter(e["brand"] for e in events).most_common())
     facts["payment_mode"] = dict(collections.Counter(e["payment_mode"] for e in events).most_common())
     facts["attempt_no"] = dict(collections.Counter(e["attempt_no"] for e in events).most_common())
@@ -236,16 +264,43 @@ def run(skip_burst: bool) -> tuple[Recorder, dict[str, Any], str]:
     created: dict[str, dict[str, Any]] = {}
     langs = ["en", "hi", "hinglish", "ta", "tanglish"]
     for i, rc in enumerate(reasons):
-        b = body(p.call("POST", "/v1/sandbox/ndr", json_body={"reason_code": rc, "language": langs[i % len(langs)], "customer_name": "Asha Probe"}, label=f"sandbox ndr {rc}"))
+        b = body(
+            p.call(
+                "POST",
+                "/v1/sandbox/ndr",
+                json_body={
+                    "reason_code": rc,
+                    "language": langs[i % len(langs)],
+                    "customer_name": "Asha Probe",
+                },
+                label=f"sandbox ndr {rc}",
+            )
+        )
         if isinstance(b, dict) and "awb" in b:
             created[rc] = b
-    p.call("POST", "/v1/sandbox/ndr", json_body={"reason_code": "NOT_A_REAL_CODE", "language": "xx", "customer_name": "X"}, label="sandbox ndr: unknown reason/language")
+    p.call(
+        "POST",
+        "/v1/sandbox/ndr",
+        json_body={"reason_code": "NOT_A_REAL_CODE", "language": "xx", "customer_name": "X"},
+        label="sandbox ndr: unknown reason/language",
+    )
     p.call("POST", "/v1/sandbox/ndr", json_body={}, label="sandbox ndr: empty body")
     facts["sandbox_created"] = {k: v["awb"] for k, v in created.items()}
 
     awbs = [v["awb"] for v in created.values()]
     while len(awbs) < 6:  # need fresh shipments for each write experiment
-        b = body(p.call("POST", "/v1/sandbox/ndr", json_body={"reason_code": next(iter(reasons)), "language": "en", "customer_name": "Extra Probe"}, label="extra sandbox ndr"))
+        b = body(
+            p.call(
+                "POST",
+                "/v1/sandbox/ndr",
+                json_body={
+                    "reason_code": next(iter(reasons)),
+                    "language": "en",
+                    "customer_name": "Extra Probe",
+                },
+                label="extra sandbox ndr",
+            )
+        )
         awbs.append(b["awb"])
     a_res, a_addr, a_pay, a_rto, a_opt, a_idem = awbs[:6]
 
@@ -259,7 +314,19 @@ def run(skip_burst: bool) -> tuple[Recorder, dict[str, Any], str]:
 
     rec.section("Pincodes")
     seed_pin = events[0]["address"]["pincode"]
-    for pin in [seed_pin, "110001", "600001", "560001", "744101", "194101", "799001", "000000", "999999", "12345", "abcdef"]:
+    for pin in [
+        seed_pin,
+        "110001",
+        "600001",
+        "560001",
+        "744101",
+        "194101",
+        "799001",
+        "000000",
+        "999999",
+        "12345",
+        "abcdef",
+    ]:
         p.call("GET", f"/v1/pincodes/{pin}", label=f"pincode {pin}", retries=2)
     seed_pins = sorted({e["address"]["pincode"] for e in events})
     facts["seed_pincodes_count"] = len(seed_pins)
@@ -270,7 +337,10 @@ def run(skip_burst: bool) -> tuple[Recorder, dict[str, Any], str]:
     facts["ist_today"] = today.isoformat()
     sunday = next_sunday()
     bad_cases = [
-        ({"date": (today - dt.timedelta(days=1)).isoformat(), "slot": "morning", "note": "probe"}, "yesterday"),
+        (
+            {"date": (today - dt.timedelta(days=1)).isoformat(), "slot": "morning", "note": "probe"},
+            "yesterday",
+        ),
         ({"date": (today + dt.timedelta(days=4)).isoformat(), "slot": "morning", "note": "probe"}, "today+4"),
         ({"date": sunday.isoformat(), "slot": "morning", "note": "probe"}, f"next Sunday {sunday}"),
         ({"date": vd[-1].isoformat(), "slot": "night", "note": "probe"}, "invalid slot"),
@@ -278,69 +348,242 @@ def run(skip_burst: bool) -> tuple[Recorder, dict[str, Any], str]:
         ({"slot": "morning"}, "missing date"),
     ]
     for payload, lbl in bad_cases:
-        p.call("POST", f"/v1/shipments/{a_res}/reattempt", json_body=payload, label=f"reattempt invalid: {lbl}", retries=2)
-    p.call("POST", f"/v1/shipments/{a_res}/reattempt", raw_body="not json", label="reattempt: malformed JSON", retries=1)
+        p.call(
+            "POST",
+            f"/v1/shipments/{a_res}/reattempt",
+            json_body=payload,
+            label=f"reattempt invalid: {lbl}",
+            retries=2,
+        )
+    p.call(
+        "POST",
+        f"/v1/shipments/{a_res}/reattempt",
+        raw_body="not json",
+        label="reattempt: malformed JSON",
+        retries=1,
+    )
 
     rec.section("Re-attempt happy path + second reschedule")
-    p.call("POST", f"/v1/shipments/{a_res}/reattempt", json_body={"date": vd[-1].isoformat(), "slot": "evening"}, label=f"reattempt valid without note ({vd[-1]})")
-    p.call("POST", f"/v1/shipments/{a_res}/reattempt", json_body={"date": vd[0].isoformat(), "slot": "morning", "note": "customer asked"}, label=f"second reattempt, different date ({vd[0]}), no idem key")
-    p.call("POST", f"/v1/shipments/{a_res}/reattempt", json_body={"date": vd[0].isoformat(), "slot": "morning", "note": "customer asked"}, label="third reattempt, identical body, no idem key (does TMS dedupe?)")
-    facts["shipment_after_reattempts"] = body(p.call("GET", f"/v1/shipments/{a_res}", label="shipment after reattempts"))
+    p.call(
+        "POST",
+        f"/v1/shipments/{a_res}/reattempt",
+        json_body={"date": vd[-1].isoformat(), "slot": "evening"},
+        label=f"reattempt valid without note ({vd[-1]})",
+    )
+    p.call(
+        "POST",
+        f"/v1/shipments/{a_res}/reattempt",
+        json_body={"date": vd[0].isoformat(), "slot": "morning", "note": "customer asked"},
+        label=f"second reattempt, different date ({vd[0]}), no idem key",
+    )
+    p.call(
+        "POST",
+        f"/v1/shipments/{a_res}/reattempt",
+        json_body={"date": vd[0].isoformat(), "slot": "morning", "note": "customer asked"},
+        label="third reattempt, identical body, no idem key (does TMS dedupe?)",
+    )
+    facts["shipment_after_reattempts"] = body(
+        p.call("GET", f"/v1/shipments/{a_res}", label="shipment after reattempts")
+    )
     p.call("GET", "/v1/ndr", params={"awb": a_res}, label="NDR after reattempt (status?)")
     p.call("GET", "/v1/ndr", params={"status": "closed"}, label="closed list after writes")
 
     rec.section("Idempotency replay")
     k1 = f"probe-{uuid.uuid4()}"
     payload = {"date": vd[-1].isoformat(), "slot": "afternoon", "note": "idem test"}
-    r1 = body(p.call("POST", f"/v1/shipments/{a_idem}/reattempt", json_body=payload, idem_key=k1, label="idem: first call"))
-    r2 = body(p.call("POST", f"/v1/shipments/{a_idem}/reattempt", json_body=payload, idem_key=k1, label="idem: replay same key + same body"))
-    r3 = body(p.call("POST", f"/v1/shipments/{a_idem}/reattempt", json_body={**payload, "slot": "morning"}, idem_key=k1, label="idem: same key + DIFFERENT body", retries=2))
-    r4 = body(p.call("POST", f"/v1/shipments/{a_res}/reattempt", json_body=payload, idem_key=k1, label="idem: same key, different AWB", retries=2))
+    r1 = body(
+        p.call(
+            "POST",
+            f"/v1/shipments/{a_idem}/reattempt",
+            json_body=payload,
+            idem_key=k1,
+            label="idem: first call",
+        )
+    )
+    r2 = body(
+        p.call(
+            "POST",
+            f"/v1/shipments/{a_idem}/reattempt",
+            json_body=payload,
+            idem_key=k1,
+            label="idem: replay same key + same body",
+        )
+    )
+    r3 = body(
+        p.call(
+            "POST",
+            f"/v1/shipments/{a_idem}/reattempt",
+            json_body={**payload, "slot": "morning"},
+            idem_key=k1,
+            label="idem: same key + DIFFERENT body",
+            retries=2,
+        )
+    )
+    r4 = body(
+        p.call(
+            "POST",
+            f"/v1/shipments/{a_res}/reattempt",
+            json_body=payload,
+            idem_key=k1,
+            label="idem: same key, different AWB",
+            retries=2,
+        )
+    )
     facts["idem_first"] = r1
     facts["idem_replay_same"] = r2
     facts["idem_replay_identical"] = r1 == r2
     facts["idem_replay_diff_body"] = r3
     facts["idem_other_awb"] = r4
-    facts["shipment_after_idem"] = body(p.call("GET", f"/v1/shipments/{a_idem}", label="idem: timeline after replays"))
+    facts["shipment_after_idem"] = body(
+        p.call("GET", f"/v1/shipments/{a_idem}", label="idem: timeline after replays")
+    )
     k2 = f"probe-{uuid.uuid4()}"
-    p.call("POST", f"/v1/shipments/{a_idem}/payment-mode", json_body={"mode": "prepaid"}, idem_key=k2, label="idem: payment-mode first")
-    p.call("POST", f"/v1/shipments/{a_idem}/payment-mode", json_body={"mode": "prepaid"}, idem_key=k2, label="idem: payment-mode replay")
+    p.call(
+        "POST",
+        f"/v1/shipments/{a_idem}/payment-mode",
+        json_body={"mode": "prepaid"},
+        idem_key=k2,
+        label="idem: payment-mode first",
+    )
+    p.call(
+        "POST",
+        f"/v1/shipments/{a_idem}/payment-mode",
+        json_body={"mode": "prepaid"},
+        idem_key=k2,
+        label="idem: payment-mode replay",
+    )
 
     rec.section("Address update")
-    p.call("POST", f"/v1/shipments/{a_addr}/address", json_body={"line1": "12, MG Road", "landmark": "Near Metro", "city": "Bengaluru"}, label="address: missing pincode", retries=2)
-    p.call("POST", f"/v1/shipments/{a_addr}/address", json_body={"line1": "12, MG Road", "landmark": "Near Metro", "city": "Bengaluru", "pincode": "12345"}, label="address: bad pincode format", retries=2)
-    p.call("POST", f"/v1/shipments/{a_addr}/address", json_body={"line1": "12, MG Road", "landmark": "Near Metro", "city": "Nowhere", "pincode": "999999"}, label="address: unknown pincode", retries=2)
-    p.call("POST", f"/v1/shipments/{a_addr}/address", json_body={"line1": "12, MG Road", "landmark": "Near Metro", "city": "Bengaluru", "pincode": "560001"}, label="address: valid")
-    facts["shipment_after_address"] = body(p.call("GET", f"/v1/shipments/{a_addr}", label="shipment after address (needs reattempt?)"))
-    p.call("POST", f"/v1/shipments/{a_addr}/reattempt", json_body={"date": vd[-1].isoformat(), "slot": "morning", "note": "after address fix"}, label="reattempt after address update")
+    p.call(
+        "POST",
+        f"/v1/shipments/{a_addr}/address",
+        json_body={"line1": "12, MG Road", "landmark": "Near Metro", "city": "Bengaluru"},
+        label="address: missing pincode",
+        retries=2,
+    )
+    p.call(
+        "POST",
+        f"/v1/shipments/{a_addr}/address",
+        json_body={"line1": "12, MG Road", "landmark": "Near Metro", "city": "Bengaluru", "pincode": "12345"},
+        label="address: bad pincode format",
+        retries=2,
+    )
+    p.call(
+        "POST",
+        f"/v1/shipments/{a_addr}/address",
+        json_body={"line1": "12, MG Road", "landmark": "Near Metro", "city": "Nowhere", "pincode": "999999"},
+        label="address: unknown pincode",
+        retries=2,
+    )
+    p.call(
+        "POST",
+        f"/v1/shipments/{a_addr}/address",
+        json_body={
+            "line1": "12, MG Road",
+            "landmark": "Near Metro",
+            "city": "Bengaluru",
+            "pincode": "560001",
+        },
+        label="address: valid",
+    )
+    facts["shipment_after_address"] = body(
+        p.call("GET", f"/v1/shipments/{a_addr}", label="shipment after address (needs reattempt?)")
+    )
+    p.call(
+        "POST",
+        f"/v1/shipments/{a_addr}/reattempt",
+        json_body={"date": vd[-1].isoformat(), "slot": "morning", "note": "after address fix"},
+        label="reattempt after address update",
+    )
     p.call("GET", f"/v1/shipments/{a_addr}", label="shipment after address + reattempt")
 
     rec.section("Payment mode")
-    p.call("POST", f"/v1/shipments/{a_pay}/payment-mode", json_body={"mode": "cod"}, label="payment-mode cod (invalid?)", retries=2)
-    p.call("POST", f"/v1/shipments/{a_pay}/payment-mode", json_body={"mode": "prepaid"}, label="payment-mode prepaid")
-    p.call("POST", f"/v1/shipments/{a_pay}/payment-mode", json_body={"mode": "prepaid"}, label="payment-mode prepaid again (no idem key)")
-    facts["shipment_after_payment"] = body(p.call("GET", f"/v1/shipments/{a_pay}", label="shipment after payment-mode"))
+    p.call(
+        "POST",
+        f"/v1/shipments/{a_pay}/payment-mode",
+        json_body={"mode": "cod"},
+        label="payment-mode cod (invalid?)",
+        retries=2,
+    )
+    p.call(
+        "POST",
+        f"/v1/shipments/{a_pay}/payment-mode",
+        json_body={"mode": "prepaid"},
+        label="payment-mode prepaid",
+    )
+    p.call(
+        "POST",
+        f"/v1/shipments/{a_pay}/payment-mode",
+        json_body={"mode": "prepaid"},
+        label="payment-mode prepaid again (no idem key)",
+    )
+    facts["shipment_after_payment"] = body(
+        p.call("GET", f"/v1/shipments/{a_pay}", label="shipment after payment-mode")
+    )
 
     rec.section("RTO")
     p.call("POST", f"/v1/shipments/{a_rto}/rto", json_body={}, label="rto without reason", retries=2)
-    p.call("POST", f"/v1/shipments/{a_rto}/rto", json_body={"reason": "customer denied ordering"}, label="rto with reason")
-    p.call("POST", f"/v1/shipments/{a_rto}/rto", json_body={"reason": "customer denied ordering"}, label="rto again")
-    p.call("POST", f"/v1/shipments/{a_rto}/reattempt", json_body={"date": vd[-1].isoformat(), "slot": "morning"}, label="reattempt after RTO", retries=2)
-    p.call("POST", f"/v1/shipments/{a_rto}/address", json_body={"line1": "1 A St", "landmark": "x", "city": "Delhi", "pincode": "110001"}, label="address after RTO", retries=2)
+    p.call(
+        "POST",
+        f"/v1/shipments/{a_rto}/rto",
+        json_body={"reason": "customer denied ordering"},
+        label="rto with reason",
+    )
+    p.call(
+        "POST",
+        f"/v1/shipments/{a_rto}/rto",
+        json_body={"reason": "customer denied ordering"},
+        label="rto again",
+    )
+    p.call(
+        "POST",
+        f"/v1/shipments/{a_rto}/reattempt",
+        json_body={"date": vd[-1].isoformat(), "slot": "morning"},
+        label="reattempt after RTO",
+        retries=2,
+    )
+    p.call(
+        "POST",
+        f"/v1/shipments/{a_rto}/address",
+        json_body={"line1": "1 A St", "landmark": "x", "city": "Delhi", "pincode": "110001"},
+        label="address after RTO",
+        retries=2,
+    )
     facts["shipment_after_rto"] = body(p.call("GET", f"/v1/shipments/{a_rto}", label="shipment after RTO"))
 
     rec.section("Opt-out")
     p.call("POST", f"/v1/shipments/{a_opt}/opt-out", json_body={}, label="opt-out")
     p.call("POST", f"/v1/shipments/{a_opt}/opt-out", json_body={}, label="opt-out again")
-    p.call("POST", f"/v1/shipments/{a_opt}/reattempt", json_body={"date": vd[-1].isoformat(), "slot": "morning"}, label="reattempt after opt-out", retries=2)
-    facts["shipment_after_optout"] = body(p.call("GET", f"/v1/shipments/{a_opt}", label="shipment after opt-out"))
+    p.call(
+        "POST",
+        f"/v1/shipments/{a_opt}/reattempt",
+        json_body={"date": vd[-1].isoformat(), "slot": "morning"},
+        label="reattempt after opt-out",
+        retries=2,
+    )
+    facts["shipment_after_optout"] = body(
+        p.call("GET", f"/v1/shipments/{a_opt}", label="shipment after opt-out")
+    )
 
     rec.section("Writes on unknown AWB")
-    p.call("POST", "/v1/shipments/DLVNOPE000/reattempt", json_body={"date": vd[-1].isoformat(), "slot": "morning"}, label="reattempt unknown awb", retries=2)
+    p.call(
+        "POST",
+        "/v1/shipments/DLVNOPE000/reattempt",
+        json_body={"date": vd[-1].isoformat(), "slot": "morning"},
+        label="reattempt unknown awb",
+        retries=2,
+    )
 
     rec.section("Webhooks")
-    p.call("POST", "/v1/webhooks", json_body={"url": "https://example.invalid/tms-webhook"}, label="register webhook")
-    p.call("POST", "/v1/webhooks", json_body={"url": "not-a-url"}, label="register invalid webhook", retries=2)
+    p.call(
+        "POST",
+        "/v1/webhooks",
+        json_body={"url": "https://example.invalid/tms-webhook"},
+        label="register webhook",
+    )
+    p.call(
+        "POST", "/v1/webhooks", json_body={"url": "not-a-url"}, label="register invalid webhook", retries=2
+    )
     p.call("POST", "/v1/webhooks", json_body={}, label="register webhook without url", retries=2)
     p.call("GET", "/v1/webhooks", label="list webhooks (undocumented)", retries=1)
 
@@ -380,22 +623,77 @@ def extra_experiments(p: Probe, facts: dict[str, Any], events: list[dict[str, An
     facts["pincode_samples"] = serviceable
 
     rec.section("Address update to a serviceable pincode")
-    good_pin = next((k for k, v in serviceable.items() if isinstance(v, dict) and v.get("serviceable")), sample[0])
-    a = body(p.call("POST", "/v1/sandbox/ndr", json_body={"reason_code": "ADDRESS_ISSUE", "language": "en", "customer_name": "Addr Probe"}, label="fresh ADDRESS_ISSUE ndr"))["awb"]
-    p.call("POST", f"/v1/shipments/{a}/address", json_body={"line1": "Flat 4B, Lotus Apts", "landmark": "Opp. SBI", "city": "Pune", "pincode": good_pin}, label=f"address valid ({good_pin})")
-    facts["shipment_after_valid_address"] = body(p.call("GET", f"/v1/shipments/{a}", label="shipment after valid address"))
+    good_pin = next(
+        (k for k, v in serviceable.items() if isinstance(v, dict) and v.get("serviceable")), sample[0]
+    )
+    a = body(
+        p.call(
+            "POST",
+            "/v1/sandbox/ndr",
+            json_body={"reason_code": "ADDRESS_ISSUE", "language": "en", "customer_name": "Addr Probe"},
+            label="fresh ADDRESS_ISSUE ndr",
+        )
+    )["awb"]
+    p.call(
+        "POST",
+        f"/v1/shipments/{a}/address",
+        json_body={
+            "line1": "Flat 4B, Lotus Apts",
+            "landmark": "Opp. SBI",
+            "city": "Pune",
+            "pincode": good_pin,
+        },
+        label=f"address valid ({good_pin})",
+    )
+    facts["shipment_after_valid_address"] = body(
+        p.call("GET", f"/v1/shipments/{a}", label="shipment after valid address")
+    )
     p.call("GET", "/v1/ndr", params={"awb": a}, label="ndr after address only")
-    p.call("POST", f"/v1/shipments/{a}/address", json_body={"line1": "Flat 4B, Lotus Apts", "landmark": "Opp. SBI", "city": "Pune", "pincode": good_pin}, label="address replay (no key)")
-    p.call("POST", f"/v1/shipments/{a}/address", json_body={"line1": "Flat 4B, Lotus Apts", "city": "Pune", "pincode": good_pin}, label="address without landmark")
-    facts["shipment_after_address_replays"] = body(p.call("GET", f"/v1/shipments/{a}", label="shipment after address replays"))
+    p.call(
+        "POST",
+        f"/v1/shipments/{a}/address",
+        json_body={
+            "line1": "Flat 4B, Lotus Apts",
+            "landmark": "Opp. SBI",
+            "city": "Pune",
+            "pincode": good_pin,
+        },
+        label="address replay (no key)",
+    )
+    p.call(
+        "POST",
+        f"/v1/shipments/{a}/address",
+        json_body={"line1": "Flat 4B, Lotus Apts", "city": "Pune", "pincode": good_pin},
+        label="address without landmark",
+    )
+    facts["shipment_after_address_replays"] = body(
+        p.call("GET", f"/v1/shipments/{a}", label="shipment after address replays")
+    )
 
     rec.section("Lost-response experiment (writes that 500)")
     # Fire many non-idempotent writes at one shipment, never retrying, then compare the
     # number of 2xx responses with the number of events the TMS actually recorded.
-    b = body(p.call("POST", "/v1/sandbox/ndr", json_body={"reason_code": "CUSTOMER_NOT_REACHABLE", "language": "en", "customer_name": "Lost Probe"}, label="fresh ndr for lost-response test"))["awb"]
+    b = body(
+        p.call(
+            "POST",
+            "/v1/sandbox/ndr",
+            json_body={
+                "reason_code": "CUSTOMER_NOT_REACHABLE",
+                "language": "en",
+                "customer_name": "Lost Probe",
+            },
+            label="fresh ndr for lost-response test",
+        )
+    )["awb"]
     ok = fail = 0
     for i in range(30):
-        r = p.call("POST", f"/v1/shipments/{b}/opt-out", json_body={}, label=f"opt-out #{i + 1} (no retry)", retries=0)
+        r = p.call(
+            "POST",
+            f"/v1/shipments/{b}/opt-out",
+            json_body={},
+            label=f"opt-out #{i + 1} (no retry)",
+            retries=0,
+        )
         if r is not None and r.status_code < 300:
             ok += 1
         else:
@@ -407,17 +705,45 @@ def extra_experiments(p: Probe, facts: dict[str, Any], events: list[dict[str, An
             tl = r.json()
             break
     recorded = timeline_count(tl, "CUSTOMER_OPTED_OUT")
-    facts["lost_response"] = {"writes": 30, "ok_responses": ok, "failed_responses": fail, "events_recorded": recorded, "applied_but_failed": recorded - ok}
+    facts["lost_response"] = {
+        "writes": 30,
+        "ok_responses": ok,
+        "failed_responses": fail,
+        "events_recorded": recorded,
+        "applied_but_failed": recorded - ok,
+    }
 
     rec.section("Idempotent write that 500s: does a retry with the same key double-apply?")
-    c = body(p.call("POST", "/v1/sandbox/ndr", json_body={"reason_code": "CUSTOMER_NOT_REACHABLE", "language": "en", "customer_name": "Idem500 Probe"}, label="fresh ndr for idem+500 test"))["awb"]
+    c = body(
+        p.call(
+            "POST",
+            "/v1/sandbox/ndr",
+            json_body={
+                "reason_code": "CUSTOMER_NOT_REACHABLE",
+                "language": "en",
+                "customer_name": "Idem500 Probe",
+            },
+            label="fresh ndr for idem+500 test",
+        )
+    )["awb"]
     statuses = []
     for i in range(12):
         key = f"probe-{uuid.uuid4()}"
-        r = p.call("POST", f"/v1/shipments/{c}/rto", json_body={"reason": f"probe {i}"}, idem_key=key, label=f"rto #{i + 1} with key", retries=4)
+        r = p.call(
+            "POST",
+            f"/v1/shipments/{c}/rto",
+            json_body={"reason": f"probe {i}"},
+            idem_key=key,
+            label=f"rto #{i + 1} with key",
+            retries=4,
+        )
         statuses.append(r.status_code if r is not None else None)
     tl = body(p.call("GET", f"/v1/shipments/{c}", label="timeline after keyed rto retries"))
-    facts["idem_retry_after_500"] = {"final_statuses": statuses, "rto_events": timeline_count(tl if isinstance(tl, dict) else None, "RTO_CONFIRMED"), "distinct_keys": 12}
+    facts["idem_retry_after_500"] = {
+        "final_statuses": statuses,
+        "rto_events": timeline_count(tl if isinstance(tl, dict) else None, "RTO_CONFIRMED"),
+        "distinct_keys": 12,
+    }
 
 
 def to_markdown(rec: Recorder, facts: dict[str, Any]) -> str:
@@ -436,13 +762,13 @@ def to_markdown(rec: Recorder, facts: dict[str, Any]) -> str:
         "",
         "## Raw exchanges",
     ]
-    bounds = rec.sections + [("END", len(rec.records))]
-    for (title, start), (_, end) in zip(bounds, bounds[1:]):
+    bounds = [*rec.sections, ("END", len(rec.records))]
+    for (title, start), (_, end) in itertools.pairwise(bounds):
         out += ["", f"### {title}", ""]
         for e in rec.records[start:end]:
             resp = e.get("response")
             if isinstance(resp, dict) and isinstance(resp.get("data"), list) and len(resp["data"]) > 2:
-                resp = {**resp, "data": resp["data"][:2] + [f"... {len(resp['data']) - 2} more"]}
+                resp = {**resp, "data": [*resp["data"][:2], f"... {len(resp['data']) - 2} more"]}
             if isinstance(resp, dict) and "api_key" in resp:
                 resp = {**resp, "api_key": resp["api_key"][:8] + "…(redacted)"}
             line = f"**{e['label']}** — `{e['method']} {e['path']}`"
@@ -471,14 +797,18 @@ def to_markdown(rec: Recorder, facts: dict[str, Any]) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-burst", action="store_true")
-    ap.add_argument("--only-extra", action="store_true", help="run only the follow-up experiments; writes docs/tms_observed_extra.md")
+    ap.add_argument(
+        "--only-extra",
+        action="store_true",
+        help="run only the follow-up experiments; writes docs/tms_observed_extra.md",
+    )
     ap.add_argument("--out", default=str(ROOT / "docs" / "tms_observed.md"))
     args = ap.parse_args()
     if args.only_extra:
-        rec, facts, key = run_extra_only()
+        rec, facts, _key = run_extra_only()
         args.out = str(Path(args.out).with_name("tms_observed_extra.md"))
     else:
-        rec, facts, key = run(args.skip_burst)
+        rec, facts, _key = run(args.skip_burst)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     # Keep the hand-written summary above the marker; regenerate everything below it.
@@ -487,7 +817,10 @@ def main() -> None:
         summary = out.read_text(encoding="utf-8").split(RAW_MARKER)[0]
     raw = redact(to_markdown(rec, facts))
     out.write_text(summary + RAW_MARKER + "\n\n" + raw, encoding="utf-8")
-    slim = [{**r, "response": "(omitted: page walk)"} if r["label"].startswith("walk page") else r for r in rec.records]
+    slim = [
+        {**r, "response": "(omitted: page walk)"} if r["label"].startswith("walk page") else r
+        for r in rec.records
+    ]
     dump = json.dumps({"facts": facts, "records": slim}, indent=1, ensure_ascii=False, default=str)
     out.with_suffix(".json").write_text(redact(dump), encoding="utf-8")
     print(f"\nwrote {args.out}; status counts: {dict(rec.status_counts)}")

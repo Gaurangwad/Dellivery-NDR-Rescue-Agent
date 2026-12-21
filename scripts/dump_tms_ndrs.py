@@ -54,7 +54,9 @@ def main() -> None:
             body = get(c, "/v1/ndr", status="open", page=page, per_page=args.per_page).json()
             events.extend(body["data"])
             pages += 1
-            print(f"page {page}: {len(body['data'])} (per_page={body.get('per_page')}, total={body.get('total')})")
+            print(
+                f"page {page}: {len(body['data'])} (per_page={body.get('per_page')}, total={body.get('total')})"
+            )
             page = body.get("next_page")
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(events, ensure_ascii=False, indent=1), encoding="utf-8")

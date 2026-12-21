@@ -4,7 +4,7 @@ AI agent that rescues failed cash-on-delivery shipments (NDRs) for Dellivery: it
 customer on a WhatsApp-style chat in their own language, fixes the delivery problem, and writes
 the result back to Dellivery's TMS.
 
-> Work in progress. Phase 1 (discovery) is done; Phase 2 (foundation) is next.
+> Work in progress. Phase 1 (discovery) and Phase 2 (foundation: DB, TMS client, outbox, chaos test) are done; Phase 3 (agent core + eval hooks) is next.
 
 ## Docs
 - [`docs/discovery.md`](docs/discovery.md): users, today's process, success metrics, scope, risks, assumptions
@@ -19,3 +19,14 @@ the result back to Dellivery's TMS.
 
 ## Input pack
 Put `dellivery_pack_v1.1.zip` in `pack/` and unzip it there. The pack is not committed.
+
+## Running locally (so far)
+
+```bash
+python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev]"   # or .venv/bin/python
+cp .env.example .env
+make check        # ruff + mypy + pytest (includes the 500-run chaos test)
+make chaos        # just the chaos tests, with fault stats printed
+RUN_LIVE_TMS=1 .venv/Scripts/python -m pytest -m live   # optional: against the real sandbox
+make dev          # API on :8000 (GET /healthz)
+```

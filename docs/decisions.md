@@ -239,3 +239,71 @@ the message (Devanagari → `hi`; Tamil script → `ta`; Latin + Hindi lexicon �
 Latin + Tamil lexicon → `tanglish`; else `en`). The LLM's language field is a tie-breaker
 only. Replies mirror the latest detected language and script. Script-mixed messages
 (Devanagari with a Latin address) count as the script language.
+
+---
+
+## ADR-013: Eval hook contract (frozen)
+
+**Context.** The graders' test hooks, verbatim from the brief:
+- `POST /api/eval/conversations` `{"awb", "tms_api_key"}` → reads that shipment's NDR from the
+  TMS sandbox with that key, starts the conversation → `{"conversation_id", "messages": [{"text"}]}`.
+- `POST /api/eval/conversations/{id}/messages` `{"text"}` → delivers one customer message →
+  `{"messages": [{"text"}]}` **once the agent has finished acting on it, including any TMS
+  write-back**.
+- They play customers in English, Hinglish, Hindi and Tamil, then check the TMS. Their TMS
+  sometimes loses the response to a write that succeeded. The repo is public and was created
+  after the brief unlocked (repo created 2026-12-21 15:04 UTC; pack files dated 08:29 IST the
+  same day).
+
+**Decision.**
+- Routes exist only when `EVAL_HOOKS_ENABLED=true` (404 otherwise). Request and response keys are
+  exactly as above; extra keys are allowed only *inside* message objects, never renamed.
+- The `tms_api_key` is per conversation: stored encrypted on the conversation, never logged
+  (logs show a 12-char SHA-256 fingerprint). Each key gets its own `TmsClient` and token bucket.
+- The idempotency "tenant" is `sha256(api_key)`, since the API never returns the tenant id from a key.
+- Each message is handled synchronously, with a 25 s total TMS budget. If the budget runs out,
+  the reply still goes back, the outbox row stays `pending`, an `outbox.deferred` event is
+  written, and the background worker finishes it (reconcile first, same key).
+- An empty `messages` list is a valid reply (e.g. after STOP is confirmed, or a second abusive
+  message).
+
+## ADR-014: How writes reach the TMS exactly once (Phase 2)
+
+**Context.** The graders' TMS sometimes applies a write and then loses the response, and they penalise
+duplicate writes. The sandbox honours `Idempotency-Key`, but per tenant only: a reused key replays the
+*original* response, even for a different AWB or body (docs/tms_observed.md §7).
+
+**Decision.**
+1. Every write first becomes an `outbox` row, unique on `(awb, action, idem_key)`, committed before
+   any HTTP call. `idem_key = sha256(tenant_fp | awb | action | canonical(payload))`, so the same
+   intent always gets the same key and a change of mind gets a new one.
+2. Writes on one AWB are serialised by an in-process lock, plus `pg_advisory_xact_lock` on Postgres.
+3. A write POST is never retried blindly (`retry_ambiguous=False`). On a 5xx, a timeout or a
+   transport error the row stays `sent`. Before any resend we **reconcile**: GET the shipment and
+   check whether its *state* already shows the intent (`next_attempt`, address fields,
+   `payment_mode`, `status`, `opted_out`). We compare state, not timeline counts, so a change from A
+   to B and back to A is never mistaken for A having been applied.
+4. Every 2xx response is checked against the payload. A mismatch (for example a stale replay
+   through a reused key) is treated as a failure, `VERIFY_MISMATCH`, never as success.
+5. 4xx business errors (`BAD_DATE`, `NOT_SERVICEABLE`, `OPTED_OUT`, …) fail the row and are not
+   resent. A 401 defers. A 429 blocks the per-key bucket for `Retry-After`.
+6. If the 25 s in-request budget runs out, the row is deferred and the outbox drainer finishes it
+   later (reconcile first, same key, exponential backoff up to 10 min, giving up after 25 attempts).
+
+**Evidence.** `tests/test_chaos.py` runs 500 randomised TMS personalities: 0–35% 500s, 0–15% 429s,
+0–60% of writes applied with the response lost, and the TMS's idempotency switched **off** in about
+half the runs. Each run sends one to three concurrent duplicate requests. Result: exactly one
+`REATTEMPT_SCHEDULED` per AWB in every run (on the seeded run: 153 lost responses, all
+reconciled). A second test covers all five actions. The executor is also checked against the real
+sandbox (`RUN_LIVE_TMS=1 pytest -m live`).
+
+**Consequences.** A reconcile costs one extra GET per ambiguous write, which is cheap against
+30/min. If the TMS mutates state behind our back between our write and the reconcile, we could
+mistake that for our own write. That is acceptable: the end state is what the customer asked for.
+
+## ADR-015: Local toolchain quirks (dev only)
+
+Windows Application Control on the build machine blocks compiled wheels that are not signed
+(mypy's `librt`). Locally, mypy 1.15 is installed from source (`--no-binary mypy`). CI uses the
+normal wheels. Docker is not available locally, so the Dockerfile and compose file are checked
+by CI and on the deploy target instead.

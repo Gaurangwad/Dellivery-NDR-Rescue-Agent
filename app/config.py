@@ -1,0 +1,57 @@
+"""Runtime configuration, read from environment variables (see .env.example)."""
+
+from __future__ import annotations
+
+from functools import lru_cache
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    # --- core ---
+    app_env: str = Field("dev", description="dev | test | prod")
+    database_url: str = Field("sqlite+aiosqlite:///./data/ndr.db", description="SQLAlchemy async URL")
+    public_base_url: str = Field("http://localhost:8000", description="Base URL used in links and webhooks")
+    pii_encryption_key: str = Field(
+        "",
+        description="Fernet key for raw PII columns. Empty in dev = derived from a fixed dev secret (never in prod).",
+    )
+
+    # --- TMS ---
+    tms_base_url: str = "https://d2fx6o52qv8n2b.cloudfront.net"
+    tms_api_key: str = Field(
+        "", description="Key used by the poller/webhook path (eval hooks bring their own)"
+    )
+    tms_rate_per_minute: float = Field(25.0, description="Token-bucket refill; TMS hard limit is 30/min/key")
+    tms_bucket_capacity: int = Field(
+        5, description="Burst size; capacity + 25 must stay <= 30 per rolling minute"
+    )
+    tms_request_timeout_s: float = 8.0
+    tms_write_budget_s: float = Field(25.0, description="Total time budget for one write inside a request")
+    tms_max_attempts: int = 6
+    tms_poll_interval_s: int = Field(120, description="Open-NDR poll interval (0 disables the poller)")
+
+    # --- agent ---
+    eval_hooks_enabled: bool = Field(False, description="Expose /api/eval/* grader hooks")
+    reminder_delay_seconds: int = Field(4 * 3600, description="No-reply delay before the single reminder")
+    llm_enabled: bool = Field(True, description="False = templates only (the bot must still work)")
+    anthropic_api_key: str = ""
+    llm_model_nlu: str = "claude-haiku-5-5"
+    llm_model_nlg: str = "claude-haiku-5-5"
+    llm_timeout_s: float = 12.0
+    usd_inr: float = 85.0
+    channel_cost_inr_per_message: float = Field(0.0, description="Per outbound message (web chat = 0)")
+    voice_fallback_enabled: bool = False
+
+    # --- console ---
+    console_token: str = Field(
+        "", description="If set, console/API calls need 'Authorization: Bearer <token>'"
+    )
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ndr
+      POSTGRES_PASSWORD: ndr
+      POSTGRES_DB: ndr
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ndr"]
+      interval: 2s
+      retries: 30
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  app:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+asyncpg://ndr:ndr@db:5432/ndr
+      PUBLIC_BASE_URL: http://localhost:8000
+      EVAL_HOOKS_ENABLED: ${EVAL_HOOKS_ENABLED:-true}
+      REMINDER_DELAY_SECONDS: ${REMINDER_DELAY_SECONDS:-30}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
