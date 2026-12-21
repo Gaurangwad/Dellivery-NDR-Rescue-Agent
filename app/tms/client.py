@@ -95,6 +95,13 @@ class TmsClient:
 
     # ------------------------------------------------------------------ core
 
+    def monotonic(self) -> float:
+        """The client's clock; anything that budgets time around this client must use it."""
+        return self._monotonic()
+
+    async def sleep(self, seconds: float) -> None:
+        await self._sleep(seconds)
+
     def backoff(self, attempt: int) -> float:
         """Full jitter: uniform(0, min(cap, base * 2**(attempt-1)))."""
         return self._rng.uniform(0, min(self.backoff_cap_s, self.backoff_base_s * 2 ** (attempt - 1)))

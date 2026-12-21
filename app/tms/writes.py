@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import Any
@@ -129,11 +128,12 @@ class WriteExecutor:
         sm: async_sessionmaker[AsyncSession],
         client: TmsClient,
         *,
-        monotonic: Callable[[], float] = time.monotonic,
+        monotonic: Callable[[], float] | None = None,
     ) -> None:
         self.sm = sm
         self.client = client
-        self._monotonic = monotonic
+        # Deadlines are compared inside the client, so default to the client's own clock.
+        self._monotonic = monotonic or client.monotonic
 
     async def _event(self, s: AsyncSession, row: Outbox, type_: str, payload: dict[str, Any]) -> None:
         s.add(Event(conversation_id=row.conversation_id, awb=row.awb, type=type_, payload=payload))
@@ -290,7 +290,7 @@ class WriteExecutor:
                     delay = self.client.backoff(backoff_attempt)
                     if self._monotonic() + delay >= deadline:
                         return await self._defer(s, row, f"budget exhausted after ambiguous failure: {exc}")
-                    await self.client._sleep(delay)
+                    await self.client.sleep(delay)
                     continue  # loop: reconcile, then resend with the SAME key if not applied
                 except TmsError as exc:
                     return await self._defer(s, row, str(exc))
