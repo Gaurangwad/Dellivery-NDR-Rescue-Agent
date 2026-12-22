@@ -281,7 +281,8 @@ async def main() -> int:
     lines += [
         "## Not covered here",
         "",
-        "- No-reply / reminder cases (21 in the pack) are skipped until the reminder scheduler lands (Phase 5).",
+        "- Real elapsed time: no-reply cases jump the clock 4 h and 8 h and run the scheduler once each, "
+        "so they check the reminder and hand-off logic, not the background loop's timing.",
         "- The live sandbox: `RUN_LIVE_TMS=1 pytest tests/test_live_tms.py` drives one real conversation there.",
         "- The LLM fallback: run `make eval ARGS=--llm` once LLM_PROVIDER and its key are set in .env. The LLM is only "
         "consulted for turns the rules mark unclear or small talk, so it can only change those turns; its effect "

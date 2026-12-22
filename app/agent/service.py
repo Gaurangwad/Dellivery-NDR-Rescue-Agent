@@ -26,6 +26,7 @@ from app.agent.address import parse_address
 from app.agent.brands import policy_for
 from app.agent.engine import Engine, ShipmentInfo, Turn, flow_for
 from app.agent.llm import LlmProvider, LlmUsage, build_provider, cost_inr
+from app.bus import Bus
 from app.config import Settings, get_settings
 from app.db import awb_lock
 from app.models import TERMINAL_STATES, Conversation, ConvState, Event, LlmCall, Message, Shipment
@@ -42,6 +43,13 @@ SCRIPT_FOR = {"hi": "devanagari", "ta": "tamil"}
 
 class NotFound(Exception):
     pass
+
+
+class Conflict(Exception):
+    """The request does not fit the conversation's state (e.g. messaging an opted-out customer)."""
+
+
+REMINDABLE = frozenset({ConvState.OPENED, ConvState.COLLECTING, ConvState.CONFIRMING})
 
 
 class UpstreamError(Exception):
@@ -81,11 +89,13 @@ class ConversationService:
         settings: Settings | None = None,
         llm: LlmProvider | None = None,
         client_factory: Callable[[str], TmsClient] = get_client,
+        bus: Bus | None = None,
     ) -> None:
         self.sm = sm
         self.settings = settings or get_settings()
         self.llm = llm
         self.client_factory = client_factory
+        self.bus = bus or Bus()
         self._locks: WeakValueDictionary[str, asyncio.Lock] = WeakValueDictionary()
 
     # ------------------------------------------------------------------ setup
@@ -134,66 +144,93 @@ class ConversationService:
     # ------------------------------------------------------------------ start
 
     async def start(self, awb: str, api_key: str, *, source: str = "eval") -> tuple[str, list[Reply]]:
+        """Open (or return) the conversation for an AWB, reading the NDR from the TMS."""
         awb = awb.strip()
         client = self.client_factory(api_key)
         async with awb_lock(f"start:{client.tenant_fp}:{awb}"):
-            async with self.sm() as s:
-                existing = (
-                    await s.execute(
-                        select(Conversation)
-                        .where(Conversation.awb == awb, Conversation.tenant_fp == client.tenant_fp)
-                        .order_by(Conversation.created_at.desc())
-                        .limit(1)
-                    )
-                ).scalar_one_or_none()
-                if existing is not None and existing.state not in TERMINAL_STATES | {ConvState.HUMAN}:
-                    msgs = await self._bot_messages(s, existing.id)
-                    return existing.id, msgs
+            if (found := await self._existing(client.tenant_fp, awb)) is not None:
+                return found
             try:
                 ndr = await client.get_ndr(awb)
                 shp = await client.get_shipment(awb)
             except TmsError as exc:
-                status = getattr(exc, "status", None)
-                if status == 404:
-                    raise NotFound(awb) from exc
-                raise UpstreamError(getattr(exc, "code", type(exc).__name__), str(exc), status) from exc
+                raise _upstream(exc) from exc
             if ndr is None:
                 raise NotFound(awb)
-            info = _shipment_info(ndr, shp)
-            policy = policy_for(info.brand)
-            info.display_brand = policy.display_name
-            engine = Engine(info, policy, _NoActions(), now_ist=clock.now_ist())
-            turn = engine.opening()
-            async with self.sm() as s:
-                shipment = (
-                    await s.execute(
-                        select(Shipment).where(Shipment.awb == awb, Shipment.ndr_id == str(ndr.get("ndr_id")))
-                    )
-                ).scalar_one_or_none()
-                if shipment is None:
-                    shipment = _shipment_row(ndr, shp, client.tenant_fp, source)
-                    s.add(shipment)
-                    await s.flush()
-                conv = Conversation(
-                    shipment_id=shipment.id,
-                    awb=awb,
-                    tenant_fp=client.tenant_fp,
-                    tms_api_key_enc=api_key,
-                    brand=info.brand,
-                    flow=flow_for(info.reason_code, info.courier_remark),
-                    state=turn.state,
-                    language=turn.lang,
-                    script=SCRIPT_FOR.get(turn.lang, "latin"),
-                    context=turn.ctx,
-                    last_bot_at=clock.now() if turn.replies else None,
+            return await self._open(ndr, shp, client, api_key, source)
+
+    async def start_from_ndr(
+        self, ndr: dict[str, Any], api_key: str, *, source: str
+    ) -> tuple[str, list[Reply]]:
+        """Open a conversation for an NDR we already hold (poller, webhook, sandbox button)."""
+        awb = str(ndr.get("awb") or "").strip()
+        if not awb:
+            raise NotFound("NDR without an AWB")
+        client = self.client_factory(api_key)
+        async with awb_lock(f"start:{client.tenant_fp}:{awb}"):
+            if (found := await self._existing(client.tenant_fp, awb)) is not None:
+                return found
+            try:
+                shp = await client.get_shipment(awb)
+            except TmsError as exc:
+                raise _upstream(exc) from exc
+            return await self._open(ndr, shp, client, api_key, source)
+
+    async def _existing(self, tenant_fp: str, awb: str) -> tuple[str, list[Reply]] | None:
+        async with self.sm() as s:
+            existing = (
+                await s.execute(
+                    select(Conversation)
+                    .where(Conversation.awb == awb, Conversation.tenant_fp == tenant_fp)
+                    .order_by(Conversation.created_at.desc())
+                    .limit(1)
                 )
-                if turn.state == ConvState.OPTED_OUT:
-                    conv.outcome = "opted_out"
-                s.add(conv)
+            ).scalar_one_or_none()
+            if existing is not None and existing.state not in TERMINAL_STATES | {ConvState.HUMAN}:
+                return existing.id, await self._bot_messages(s, existing.id)
+        return None
+
+    async def _open(
+        self, ndr: dict[str, Any], shp: dict[str, Any], client: TmsClient, api_key: str, source: str
+    ) -> tuple[str, list[Reply]]:
+        awb = str(ndr.get("awb")).strip()
+        info = _shipment_info(ndr, shp)
+        policy = policy_for(info.brand)
+        info.display_brand = policy.display_name
+        engine = Engine(info, policy, _NoActions(), now_ist=clock.now_ist())
+        turn = engine.opening()
+        async with self.sm() as s:
+            shipment = (
+                await s.execute(
+                    select(Shipment).where(Shipment.awb == awb, Shipment.ndr_id == str(ndr.get("ndr_id")))
+                )
+            ).scalar_one_or_none()
+            if shipment is None:
+                shipment = _shipment_row(ndr, shp, client.tenant_fp, source)
+                s.add(shipment)
                 await s.flush()
-                await self._persist_turn(s, conv, turn, engine, seq0=0)
-                await s.commit()
-                return conv.id, [Reply(t, src) for t, src in zip(turn.replies, turn.sources, strict=True)]
+            conv = Conversation(
+                shipment_id=shipment.id,
+                awb=awb,
+                tenant_fp=client.tenant_fp,
+                tms_api_key_enc=api_key,
+                brand=info.brand,
+                flow=flow_for(info.reason_code, info.courier_remark),
+                state=turn.state,
+                language=turn.lang,
+                script=SCRIPT_FOR.get(turn.lang, "latin"),
+                context=turn.ctx,
+                last_bot_at=clock.now() if turn.replies else None,
+            )
+            if turn.state == ConvState.OPTED_OUT:
+                conv.outcome = "opted_out"
+            s.add(conv)
+            await s.flush()
+            await self._persist_turn(s, conv, turn, engine, seq0=0)
+            await s.commit()
+            cid = conv.id
+        self.bus.conversation_changed(cid, "created")
+        return cid, [Reply(t, src) for t, src in zip(turn.replies, turn.sources, strict=True)]
 
     # ------------------------------------------------------------------ message
 
@@ -246,7 +283,10 @@ class ConversationService:
                 )
             )
             conv.last_customer_at = clock.now()
+            if conv.needs_human_reason == "no_reply":  # they came back: off the desk queue
+                conv.needs_human, conv.needs_human_reason = False, None
             await s.commit()
+        self.bus.conversation_changed(conversation_id)
 
         turn = await engine.handle(state, ctx, lang, text, masked)
 
@@ -267,7 +307,144 @@ class ConversationService:
                 inbound.masked_text = remasked
             await self._persist_turn(s, conv, turn, engine, seq0=await self._next_seq(s, conversation_id))
             await s.commit()
+        self.bus.conversation_changed(conversation_id)
         return [Reply(t, src) for t, src in zip(turn.replies, turn.sources, strict=True)]
+
+    # ------------------------------------------------------------------ scheduler
+
+    async def remind(self, conversation_id: str) -> bool:
+        """Send the single reminder, if the conversation still qualifies. Returns True if sent."""
+        async with self._lock(conversation_id):
+            async with self.sm() as s:
+                conv = await s.get(Conversation, conversation_id)
+                if (
+                    conv is None
+                    or conv.state not in REMINDABLE
+                    or conv.reminder_sent_at is not None
+                    or conv.needs_human
+                    or (
+                        conv.last_customer_at
+                        and conv.last_bot_at
+                        and conv.last_customer_at > conv.last_bot_at
+                    )
+                ):
+                    return False
+                shipment = await s.get(Shipment, conv.shipment_id)
+                assert shipment is not None
+                engine = self._engine(_info_from_row(shipment), conv)
+                turn = engine.reminder(conv.state, dict(conv.context or {}), conv.language)
+                await self._persist_turn(s, conv, turn, engine, seq0=await self._next_seq(s, conversation_id))
+                conv.reminder_sent_at = clock.now()
+                await s.commit()
+        self.bus.conversation_changed(conversation_id)
+        return True
+
+    async def close_no_reply(self, conversation_id: str) -> bool:
+        """No answer after the reminder: close and put it on the desk queue (never silently)."""
+        async with self._lock(conversation_id):
+            async with self.sm() as s:
+                conv = await s.get(Conversation, conversation_id)
+                if conv is None or conv.state in TERMINAL_STATES | {ConvState.HUMAN, ConvState.EXECUTING}:
+                    return False
+                s.add(_event(conv, "state.changed", {"from": conv.state, "to": ConvState.CLOSED_NO_REPLY}))
+                s.add(_event(conv, "handoff", {"reason": "no_reply"}))
+                conv.state = ConvState.CLOSED_NO_REPLY
+                conv.outcome = conv.outcome or "no_reply"
+                conv.needs_human, conv.needs_human_reason = True, "no_reply"
+                conv.version = (conv.version or 0) + 1
+                await s.commit()
+        self.bus.conversation_changed(conversation_id)
+        return True
+
+    # ------------------------------------------------------------------ desk
+
+    async def takeover(self, conversation_id: str, agent: str) -> None:
+        async with self._lock(conversation_id):
+            async with self.sm() as s:
+                conv = await self._get(s, conversation_id)
+                if conv.state == ConvState.HUMAN:
+                    if conv.human_owner != agent:
+                        s.add(
+                            _event(conv, "human.takeover", {"agent": agent, "from_agent": conv.human_owner})
+                        )
+                        conv.human_owner = agent
+                        await s.commit()
+                else:
+                    s.add(_event(conv, "human.takeover", {"agent": agent, "from_state": conv.state}))
+                    s.add(_event(conv, "state.changed", {"from": conv.state, "to": ConvState.HUMAN}))
+                    conv.state_before_human, conv.state = conv.state, ConvState.HUMAN
+                    conv.human_owner = agent
+                    conv.needs_human, conv.needs_human_reason = False, None
+                    conv.version = (conv.version or 0) + 1
+                    await s.commit()
+        self.bus.conversation_changed(conversation_id)
+
+    async def handback(self, conversation_id: str, agent: str) -> None:
+        async with self._lock(conversation_id):
+            async with self.sm() as s:
+                conv = await self._get(s, conversation_id)
+                if conv.state != ConvState.HUMAN:
+                    raise Conflict("not in human hands")
+                # EXECUTING goes back as is: its pending writes are re-driven on the next message
+                back = conv.state_before_human or ConvState.COLLECTING
+                s.add(_event(conv, "human.handback", {"agent": agent, "to_state": back}))
+                s.add(_event(conv, "state.changed", {"from": ConvState.HUMAN, "to": back}))
+                conv.state, conv.state_before_human, conv.human_owner = back, None, None
+                conv.version = (conv.version or 0) + 1
+                await s.commit()
+        self.bus.conversation_changed(conversation_id)
+
+    async def agent_message(self, conversation_id: str, text: str, agent: str) -> None:
+        text = (text or "").strip()[:2000]
+        if not text:
+            raise Conflict("empty message")
+        async with self._lock(conversation_id):
+            async with self.sm() as s:
+                conv = await self._get(s, conversation_id)
+                if conv.state == ConvState.OPTED_OUT or (conv.state_before_human == ConvState.OPTED_OUT):
+                    raise Conflict("customer opted out: no more messages")
+                if conv.state != ConvState.HUMAN or conv.human_owner != agent:
+                    raise Conflict("take over the conversation first")
+                shipment = await s.get(Shipment, conv.shipment_id)
+                assert shipment is not None
+                engine = self._engine(_info_from_row(shipment), conv)
+                s.add(
+                    Message(
+                        conversation_id=conv.id,
+                        seq=await self._next_seq(s, conversation_id),
+                        direction="out",
+                        sender="agent",
+                        text_enc=text,
+                        masked_text=pii.mask(text, **engine.known_pii(dict(conv.context or {}))),
+                        lang=conv.language,
+                        script=conv.script,
+                        source="human",
+                    )
+                )
+                s.add(_event(conv, "human.message", {"agent": agent}))
+                conv.last_bot_at = clock.now()
+                await s.commit()
+        self.bus.conversation_changed(conversation_id)
+
+    @staticmethod
+    async def _get(s: AsyncSession, conversation_id: str) -> Conversation:
+        conv = await s.get(Conversation, conversation_id)
+        if conv is None:
+            raise NotFound(conversation_id)
+        return conv
+
+    def _engine(self, info: ShipmentInfo, conv: Conversation) -> Engine:
+        """An engine for work outside a customer message (reminder, masking an agent's text)."""
+        client = self.client_factory(conv.tms_api_key_enc or self.settings.tms_api_key)
+        policy = policy_for(info.brand)
+        info.display_brand = policy.display_name
+        return Engine(
+            info,
+            policy,
+            _TmsActions(WriteExecutor(self.sm, client), client, conv.awb, conv.id),
+            now_ist=clock.now_ist(),
+            llm=None,
+        )
 
     # ------------------------------------------------------------------ persistence
 
@@ -355,6 +532,17 @@ class _NoActions:
 
 
 # ---------------------------------------------------------------------- mapping
+
+
+def _event(conv: Conversation, type_: str, payload: dict[str, Any]) -> Event:
+    return Event(conversation_id=conv.id, awb=conv.awb, type=type_, payload=payload)
+
+
+def _upstream(exc: TmsError) -> Exception:
+    status = getattr(exc, "status", None)
+    if status == 404:
+        return NotFound(str(exc))
+    return UpstreamError(getattr(exc, "code", type(exc).__name__), str(exc), status)
 
 
 def _shipment_info(ndr: dict[str, Any], shp: dict[str, Any]) -> ShipmentInfo:

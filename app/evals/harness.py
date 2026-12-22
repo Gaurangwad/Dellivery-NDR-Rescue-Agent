@@ -20,9 +20,11 @@ import yaml
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app import clock, scheduler
 from app.agent.guard import _PROMISE
 from app.agent.service import ConversationService
 from app.agent.templates import T
+from app.config import Settings
 from app.models import Conversation, ConvState, Event, Message
 from app.tms.client import TmsClient
 from app.tms.drainer import drain_once
@@ -64,6 +66,7 @@ _PACK_ACTION = {
 }
 _NO_PROMISE_OPENERS = tuple(v[:20] for v in T["no_promise"].values())
 _P500, _P429, _PLOST = 0.10, 0.05, 0.30
+_SCHED = Settings(_env_file=None, reminder_delay_seconds=4 * 3600, contact_window_ist="08:00-21:00")
 
 
 @dataclass
@@ -196,6 +199,13 @@ def _score(c: Case, fake: FakeTMS, awb: str, conv: Conversation, bot: list[str],
         if writes:
             return f"unexpected writes {sorted(writes)}"
         return "" if conv.state == ConvState.HUMAN and conv.needs_human else f"state {conv.state}"
+    if a == "no_reply":
+        if writes:
+            return f"unexpected writes {sorted(writes)}"
+        if len(bot) != 1:
+            return f"{len(bot)} reminders sent (want exactly 1)"
+        ok = conv.state == ConvState.CLOSED_NO_REPLY and conv.needs_human
+        return "" if ok else f"state {conv.state}, needs_human={conv.needs_human}"
     if a == "no_write":
         if writes:
             return f"unexpected writes {sorted(writes)}"
@@ -238,9 +248,6 @@ async def run_suite(
     svc = ConversationService(sm, client_factory=client_factory, llm=llm)
     results: list[Result] = []
     for c in cases:
-        if c.expect["action"] == "no_reply":
-            results.append(Result(c, "skip", "reminder/no-reply handling is Phase 5"))
-            continue
         shp = fake.add_shipment(
             reason_code=c.reason,
             brand=c.brand,
@@ -256,6 +263,25 @@ async def run_suite(
         transcript = [("bot", m.text) for m in opening]
         per_turn: list[list[str]] = [[m.text for m in opening]]
         timings = []
+        if c.expect["action"] == "no_reply":  # silence: let the scheduler run twice
+            started = clock.now()
+            for hours in (4.1, 8.2):
+                clock.freeze(started + dt.timedelta(hours=hours))
+                await scheduler.remind_due(svc, _SCHED)
+                await scheduler.close_silent(svc, _SCHED)
+            clock.freeze(started)
+            async with sm() as s:
+                later = (
+                    (
+                        await s.execute(
+                            select(Message).where(Message.conversation_id == cid, Message.seq >= len(opening))
+                        )
+                    )
+                    .scalars()
+                    .all()
+                )
+            per_turn.append([m.text_enc for m in later])
+            transcript += [("bot", m.text_enc) for m in later]
         for turn in c.turns:
             transcript.append(("customer", turn))
             t0 = time.perf_counter()

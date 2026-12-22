@@ -33,10 +33,19 @@ class Settings(BaseSettings):
     tms_write_budget_s: float = Field(25.0, description="Total time budget for one write inside a request")
     tms_max_attempts: int = 6
     tms_poll_interval_s: int = Field(120, description="Open-NDR poll interval (0 disables the poller)")
+    poll_lookback_hours: float = Field(24.0, description="Only NDRs attempted this recently are contacted")
+    poll_max_new: int = Field(10, description="Most conversations the poller opens per cycle")
+    tms_webhook_token: str = Field(
+        "", description="Secret path segment for /api/tms/webhook/<token>; empty = off"
+    )
+    tms_register_webhook: bool = Field(False, description="Register the webhook with the TMS at startup")
 
     # --- agent ---
     eval_hooks_enabled: bool = Field(False, description="Expose /api/eval/* grader hooks")
     reminder_delay_seconds: int = Field(4 * 3600, description="No-reply delay before the single reminder")
+    contact_window_ist: str = Field("08:00-21:00", description="Hours (IST) in which we may start a message")
+    scheduler_tick_s: float = Field(30.0, description="How often reminders / no-reply / poll are checked")
+    scheduler_enabled: bool = Field(True, description="Run reminders, no-reply hand-off and the poller")
     llm_enabled: bool = Field(True, description="False = templates only (the bot must still work)")
     llm_provider: str = Field(
         "groq", description="groq (free tier) | xai (Grok) | openai (any OpenAI-compatible URL) | anthropic"

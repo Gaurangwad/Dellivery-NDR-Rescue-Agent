@@ -54,3 +54,26 @@ def policy_for(brand: str, path: Path = CONFIG_PATH) -> BrandPolicy:
             if k not in {"display_name", "allow_prepaid", "reattempt_days", "allowed_slots", "max_unclear"}
         },
     )
+
+
+def all_policies(path: Path = CONFIG_PATH) -> list[dict[str, Any]]:
+    """Every configured brand's effective policy (defaults merged), for the console."""
+    data = _load(str(path))
+    names = list((data.get("brands") or {}).keys())
+    out = []
+    for name in [*names, "(any other brand)"]:
+        p = policy_for("" if name.startswith("(") else name, path)
+        out.append(
+            {
+                "brand": name,
+                "display_name": p.display_name
+                if not name.startswith("(")
+                else "brand name as sent by the TMS",
+                "allow_prepaid": p.allow_prepaid,
+                "reattempt_days": p.reattempt_days,
+                "allowed_slots": list(p.allowed_slots),
+                "max_unclear": p.max_unclear,
+                **p.extra,
+            }
+        )
+    return out

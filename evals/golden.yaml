@@ -349,3 +349,14 @@
   lang: tanglish
   turns: ["message anuppadhinga"]
   expect: {action: opt_out}
+
+# ----------------------------------------------------------------- silence
+- id: nr-01-silent-en
+  lang: en
+  turns: []
+  expect: {action: no_reply}
+- id: nr-02-silent-ta
+  lang: ta
+  reason: COD_NOT_READY
+  turns: []
+  expect: {action: no_reply}
