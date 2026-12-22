@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "demo",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
+      "runtimeArgs": ["-m", "uvicorn", "app.main:app", "--port", "8000"],
+      "env": {
+        "TMS_FAKE": "true",
+        "DATABASE_URL": "sqlite+aiosqlite:///./data/demo.db",
+        "LLM_ENABLED": "false",
+        "CONSOLE_TOKEN": ""
+      },
+      "port": 8000
+    }
+  ]
+}

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 from collections.abc import AsyncIterator, Iterator
+from pathlib import Path
 
 import httpx
 import pytest
@@ -294,3 +295,27 @@ async def test_metrics(api: httpx.AsyncClient, svc: ConversationService, fake: F
     assert m["cost"]["saved_inr_estimate"] > 0
     brands = (await api.get("/api/console/brands")).json()["brands"]
     assert brands[-1]["brand"] == "(any other brand)"
+
+
+def test_demo_mode_key_and_prod_guard() -> None:
+    assert Settings(_env_file=None, tms_fake=True).tms_api_key.startswith("tms_demo")
+    assert Settings(_env_file=None, tms_fake=True, tms_api_key="tms_real").tms_api_key == "tms_real"
+    with pytest.raises(ValueError, match="TMS_FAKE"):
+        Settings(_env_file=None, tms_fake=True, app_env="prod")
+
+
+async def test_ui_fallback_keeps_api_errors(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app import main
+
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "index.html").write_text("<div id=root></div>")
+    (tmp_path / "favicon.svg").write_text("<svg/>")
+    monkeypatch.setattr(main, "WEB_DIST", tmp_path)
+    app = main.create_app()
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:
+        assert "root" in (await c.get("/console/c/abc")).text
+        assert (await c.get("/favicon.svg")).text == "<svg/>"
+        assert (await c.get("/../pyproject.toml")).text.startswith("<div")
+        assert (await c.get("/api/nope")).status_code == 404
+        assert (await c.post("/api/eval/conversations", json={})).status_code in (404, 405)
+        assert (await c.post("/console")).status_code == 404  # only GETs get the page

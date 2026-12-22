@@ -423,3 +423,51 @@ there is no key. The rule lexicons are the main thing to grow from week-1 transc
   the brand's "no discount / refund" refusal. It stayed a refusal, but that wording is reviewed by
   brands, so it now always goes out verbatim (`VERBATIM_KEYS`).
 
+
+## ADR-020: Product layer: chat, console, reminders, intake (Phase 5)
+
+- **Live updates.** An in-process bus (`app/bus.py`) carries only ids ("conversation X
+  changed"); the browser gets them over server-sent events and re-reads the conversation over
+  plain HTTP. No message text or PII goes over the stream, and a missed event costs nothing
+  because the next read is complete. SSE over WebSockets: one direction is all we need, and it
+  reconnects by itself. Limit: the bus, like the per-AWB lock, is single-instance. Scaling out
+  means Postgres LISTEN/NOTIFY (or Redis) for both. We deploy one instance, and the Dockerfile
+  runs one worker, because the scheduler, poller and outbox drainer also run in-process.
+- **Console is masked by default.** Lists and transcripts show the masked copy (`<PHONE>`,
+  `<NAME>`), customers show as initials, phones as their last 4 digits. Raw contact details come
+  only from "Show contact details", which writes a `pii.revealed` event naming the desk agent.
+  `CONSOLE_TOKEN` (bearer, or `?token=` for the event stream) guards the whole console API;
+  `X-Agent` names who acted. Real SSO is out of scope; the audit trail is not.
+- **Takeover.** Taking over moves the conversation to `HUMAN`: the bot stays silent, the
+  customer sees a "you are chatting with a person" banner, and only the agent who took it can
+  write or hand back (409 otherwise). Hand-back restores the state the bot was in. Desk messages
+  are stored and masked like bot messages and appear on the timeline. A desk agent cannot message
+  a customer who said STOP: that is refused in the service, not just hidden in the UI.
+- **Reminders.** One reminder, only inside 08:00-21:00 IST (`CONTACT_WINDOW_IST`), only when
+  the bot spoke last and the customer has said nothing for `REMINDER_DELAY_SECONDS`
+  (default 4 h). After the same delay again with no reply, the conversation closes as
+  `no_reply` and goes to the desk queue. Never after STOP. If the customer writes later, the bot
+  carries on and the conversation leaves the desk queue. The eval harness now scores the pack's
+  21 no-reply cases by moving the clock and running the scheduler: exactly one reminder, then
+  the desk queue.
+- **Intake.** Three ways in, all deduped on (tenant, awb, ndr_id):
+  1. Poller (`TMS_POLL_INTERVAL_S`): every tenant is seeded with 2,000 open NDRs about 3 days
+     old, and new ones are appended to the end of the list. The poller reads page 1 for the
+     total, then walks back from the last page and stops at the first page with nothing inside
+     `POLL_LOOKBACK_HOURS`. A quiet poll costs 2 reads; it never contacts the seeded backlog.
+     At most `POLL_MAX_NEW` new conversations per poll, to stay inside the rate limit.
+  2. Webhook `POST /api/tms/webhook/<TMS_WEBHOOK_TOKEN>`: the TMS does not sign webhooks, so the
+     secret is in the path. It answers 202 at once and ingests in the background. The payload
+     format is unobserved, so it accepts an NDR, `{data|ndr: NDR}` or `{awb}` (then looks it up).
+     The poller remains the source of truth.
+  3. Console "+ Test NDR": creates an NDR in the TMS sandbox and opens its conversation.
+- **Metrics** follow the definitions in `docs/discovery.md`: funnel (contacted, replied,
+  resolved, rescued), outcomes, time to first message and to resolution (median, p90), cost per
+  rescue, and safety counters (messages after STOP, refused promise requests, guard rejections,
+  TMS write states). "Estimated saved" is an assumption and is labelled as one:
+  rescued x 70% delivered x Rs 175 RTO cost, minus LLM and messaging cost.
+- **Demo mode.** `TMS_FAKE=true` swaps the TMS for the in-memory fake used by the tests, so the
+  UI can be clicked through with no key. Settings refuse it when `APP_ENV=prod`.
+- **One deployable.** FastAPI serves the built React app from `web/dist`, as a 404 fallback for
+  browser GETs outside `/api`, so unknown API paths still get a JSON 404/405. The Docker image
+  builds the UI in a Node stage and runs as a non-root user.

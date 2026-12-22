@@ -10,9 +10,11 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, Request
+from fastapi.exception_handlers import http_exception_handler
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import db, scheduler
 from app.agent.llm import llm_problem
@@ -33,6 +35,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     if settings.database_url.startswith("sqlite"):
         await db.create_all()  # Postgres is migrated with `alembic upgrade head` before start
     sm = db.sessionmaker()
+    if settings.tms_fake:  # demo mode: every key goes to one in-memory TMS
+        from app.tms.fake import FakeTMS
+
+        fake = FakeTMS(seed=1, api_keys={settings.tms_api_key})
+        tms_client.set_transport_factory(lambda _key: fake.transport())
+        log.warning("TMS_FAKE is on: writes go to an in-memory fake, not the TMS sandbox")
     tms_client.set_default_observer(db_observer(sm))
     if getattr(app.state, "service", None) is None:  # tests may install their own
         app.state.service = ConversationService.from_settings(sm, settings)
@@ -86,6 +94,7 @@ def create_app() -> FastAPI:
             "ok": True,
             "env": s.app_env,
             "eval_hooks": s.eval_hooks_enabled,
+            "tms": "fake" if s.tms_fake else ("configured" if s.tms_api_key else "per-request key only"),
             "llm": s.llm_provider if llm_problem(s) is None else False,
         }
 
@@ -97,23 +106,23 @@ WEB_DIST = Path(__file__).resolve().parents[1] / "web" / "dist"
 
 
 def _mount_ui(app: FastAPI) -> None:
-    """Serve the single-page app: /chat/<id> for customers, /console for the desk."""
+    """Serve the single-page app: /chat/<id> for customers, /console for the desk.
+
+    A 404 fallback rather than a catch-all route, so unknown /api paths keep their 404/405.
+    """
     if not (WEB_DIST / "index.html").exists():
         return  # API-only (tests, or the UI not built yet)
     app.mount("/assets", StaticFiles(directory=WEB_DIST / "assets"), name="assets")
 
-    @app.get("/", include_in_schema=False)
-    async def root() -> FileResponse:
-        return FileResponse(WEB_DIST / "index.html")
-
-    @app.get("/{path:path}", include_in_schema=False)
-    async def spa(path: str) -> FileResponse:
-        if path.startswith(("api/", "healthz")):
-            raise HTTPException(404)
-        f = (WEB_DIST / path).resolve()
-        if f.is_file() and WEB_DIST in f.parents:
-            return FileResponse(f)
-        return FileResponse(WEB_DIST / "index.html")
+    @app.exception_handler(StarletteHTTPException)
+    async def spa_fallback(request: Request, exc: StarletteHTTPException) -> Response:
+        path = request.url.path
+        if exc.status_code == 404 and request.method == "GET" and not path.startswith(("/api/", "/healthz")):
+            f = (WEB_DIST / path.lstrip("/")).resolve()
+            if f.is_file() and WEB_DIST in f.parents:
+                return FileResponse(f)
+            return FileResponse(WEB_DIST / "index.html")
+        return await http_exception_handler(request, exc)
 
 
 app = create_app()

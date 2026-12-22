@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEMO_TMS_KEY = "tms_demo0000fake"  # only ever accepted by the in-memory fake
 
 
 class Settings(BaseSettings):
@@ -24,6 +26,10 @@ class Settings(BaseSettings):
     tms_base_url: str = "https://d2fx6o52qv8n2b.cloudfront.net"
     tms_api_key: str = Field(
         "", description="Key used by the poller/webhook path (eval hooks bring their own)"
+    )
+    tms_fake: bool = Field(
+        False,
+        description="Demo only: talk to an in-memory fake TMS instead of the sandbox (no key needed)",
     )
     tms_rate_per_minute: float = Field(25.0, description="Token-bucket refill; TMS hard limit is 30/min/key")
     tms_bucket_capacity: int = Field(
@@ -81,6 +87,14 @@ class Settings(BaseSettings):
     console_token: str = Field(
         "", description="If set, console/API calls need 'Authorization: Bearer <token>'"
     )
+
+    @model_validator(mode="after")
+    def _demo_key(self) -> Settings:
+        if self.tms_fake and self.app_env == "prod":
+            raise ValueError("TMS_FAKE is for demos and tests; it cannot be on when APP_ENV=prod")
+        if self.tms_fake and not self.tms_api_key:
+            self.tms_api_key = DEMO_TMS_KEY
+        return self
 
 
 @lru_cache

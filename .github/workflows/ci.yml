@@ -39,3 +39,36 @@ jobs:
           alembic check
       - name: Tests (incl. chaos)
         run: pytest -q
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Type check and build (tsc + vite)
+        run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: [check, web]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build the image
+        run: docker build -t ndr-rescue:ci .
+      - name: Image boots and serves the API and the UI
+        run: |
+          docker run -d --name ndr -p 8000:8000 -e TMS_FAKE=true -e LLM_ENABLED=false ndr-rescue:ci
+          for i in $(seq 1 30); do curl -fs localhost:8000/healthz && break; sleep 1; done
+          curl -fs localhost:8000/healthz | grep -q '"tms":"fake"'
+          curl -fs localhost:8000/console | grep -q '<div id="root">'
+          curl -fs -X POST localhost:8000/api/console/sandbox/ndr -H 'content-type: application/json' -d '{"language":"hi"}' | grep -q chat_url
+          docker logs ndr | tail -20
+
