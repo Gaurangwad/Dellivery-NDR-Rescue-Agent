@@ -1,19 +1,20 @@
-"""Exercise the Claude path once, for real: NLU fallback + guarded rephrasing.
+"""Exercise the configured LLM once, for real: NLU fallback + guarded rephrasing.
 
-Usage:  python -m scripts.llm_smoke
-Needs ANTHROPIC_API_KEY (in .env) or LLM_USE_PROFILE=true after `ant auth login`.
-Sends about 10 small requests (a few rupees). Prints intents, guard verdicts, tokens and cost;
-never prints credentials or unmasked text.
+Usage:  python -m scripts.llm_smoke                 # ~10 small requests
+        python -m scripts.llm_smoke --list-models   # which model ids your key can use
+Reads LLM_PROVIDER / LLM_API_KEY / LLM_MODEL_NLU / LLM_MODEL_NLG from .env (or ANTHROPIC_API_KEY
+with LLM_PROVIDER=anthropic). Sends masked text only; never prints the key.
 """
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import datetime as dt
 import sys
 
 from app.agent import guard, nlu
-from app.agent.llm import AnthropicProvider, LlmUsage, cost_inr
+from app.agent.llm import PRESETS, LlmUsage, OpenAICompatProvider, build_provider, cost_inr, llm_problem
 from app.agent.pii import mask
 from app.config import get_settings
 
@@ -37,23 +38,34 @@ REWRITES = [
 
 
 async def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--list-models", action="store_true")
+    args = ap.parse_args()
     s = get_settings()
-    if not (s.anthropic_api_key or s.llm_use_profile):
-        print("No credential: set ANTHROPIC_API_KEY in .env, or LLM_USE_PROFILE=true after `ant auth login`.")
+    if args.list_models:
+        if s.llm_provider == "anthropic":
+            print("Claude models: claude-opus-5-5, claude-sonnet-5-5, claude-haiku-5-5")
+            return 0
+        base = s.llm_base_url or PRESETS.get(s.llm_provider, "")
+        if not (base and s.llm_api_key):
+            print("Set LLM_PROVIDER and LLM_API_KEY (and LLM_BASE_URL for 'openai') in .env first.")
+            return 2
+        lister = OpenAICompatProvider(s.llm_api_key, base_url=base, model_nlu="", model_nlg="", timeout_s=20)
+        print("\n".join(await lister.list_models()))
+        return 0
+    if (why := llm_problem(s)) is not None:
+        print(f"LLM not configured: {why}.")
         return 2
     usages: list[LlmUsage] = []
 
     async def sink(u: LlmUsage) -> None:
         usages.append(u)
 
-    llm = AnthropicProvider(
-        s.anthropic_api_key or None,
-        model_nlu=s.llm_model_nlu,
-        model_nlg=s.llm_model_nlg,
-        timeout_s=max(s.llm_timeout_s, 30.0),
-        sink=sink,
+    llm = build_provider(s, sink=sink)
+    assert llm is not None
+    print(
+        f"provider={s.llm_provider} nlu={s.llm_model_nlu or 'default'} nlg={s.llm_model_nlg or 'default'}\n"
     )
-    print(f"model nlu={s.llm_model_nlu} nlg={s.llm_model_nlg}\n")
     for lang, text in MESSAGES:
         masked = mask(text)
         rules = nlu.understand_rules(text, today=TODAY, expect="date", prev_lang=lang)
@@ -75,7 +87,8 @@ async def main() -> int:
         print(f"[{lang}] draft:   {draft}\n       rewrite: {out}\n       guard:   {verdict or 'ok'}")
     ok = sum(u.ok for u in usages)
     tin, tout = sum(u.tokens_in for u in usages), sum(u.tokens_out for u in usages)
-    inr = sum(cost_inr(u.model, u.tokens_in, u.tokens_out, s.usd_inr) for u in usages)
+    price = (s.llm_price_usd_in, s.llm_price_usd_out)
+    inr = sum(cost_inr(u.model, u.tokens_in, u.tokens_out, s.usd_inr, price) for u in usages)
     errors = sorted({u.error for u in usages if u.error})
     print(
         f"\ncalls={len(usages)} ok={ok} tokens_in={tin} tokens_out={tout} cost=₹{inr:.2f} "

@@ -12,6 +12,7 @@ from typing import Any
 from fastapi import FastAPI
 
 from app import db
+from app.agent.llm import llm_problem
 from app.agent.service import ConversationService
 from app.config import get_settings
 from app.tms import client as tms_client
@@ -64,7 +65,7 @@ def create_app() -> FastAPI:
             "ok": True,
             "env": s.app_env,
             "eval_hooks": s.eval_hooks_enabled,
-            "llm": s.llm_enabled and bool(s.anthropic_api_key or s.llm_use_profile),
+            "llm": s.llm_provider if llm_problem(s) is None else False,
         }
 
     return app

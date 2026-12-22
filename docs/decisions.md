@@ -394,3 +394,22 @@ there is no key. The rule lexicons are the main thing to grow from week-1 transc
   sleeps, so a run takes about 40 s and repeats exactly. `--llm` adds the Claude fallback,
   costs money and is off by default.
 
+## ADR-019: Pluggable LLM provider, Groq by default
+
+- **Why.** The client asked for a free, non-Anthropic API. The agent's design already limits the
+  LLM to two jobs (classifying turns the rules can't place, and rephrasing non-transactional
+  replies behind the output guard), so the provider can change without touching any decision.
+- **How.** `LLM_PROVIDER` picks the implementation: `groq` (default; free tier), `xai` (Grok),
+  `openai` (any OpenAI-compatible `/chat/completions` URL, including a local Ollama), or
+  `anthropic` (ADR-016 setup). The first three share `OpenAICompatProvider`: plain `httpx`,
+  `response_format=json_object` (switchable), the NLU schema spelled out in the prompt and
+  validated and coerced locally, `<think>` blocks and code fences stripped, one retry on bad JSON.
+- **Unchanged guarantees.** Only masked text leaves the server, and `looks_unmasked` blocks a
+  call that still contains a phone number. Any error (401, 429 from a free-tier limit, 5xx,
+  timeout) returns None and the bot carries on with rules and templates. Free tiers may log or
+  keep prompts; since prompts hold no customer PII, that is acceptable, but check the
+  provider's terms before production.
+- **No guessed model ids.** `LLM_MODEL_NLU` / `LLM_MODEL_NLG` must be set for these providers;
+  `python -m scripts.llm_smoke --list-models` lists what the key can use. Costs are tracked at
+  `LLM_PRICE_USD_IN/OUT` (0 on a free tier).
+

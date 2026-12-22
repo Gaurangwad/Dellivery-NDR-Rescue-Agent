@@ -25,7 +25,7 @@ from app.agent import pii
 from app.agent.address import parse_address
 from app.agent.brands import policy_for
 from app.agent.engine import Engine, ShipmentInfo, Turn, flow_for
-from app.agent.llm import AnthropicProvider, LlmProvider, LlmUsage, cost_inr
+from app.agent.llm import LlmProvider, LlmUsage, build_provider, cost_inr
 from app.config import Settings, get_settings
 from app.db import awb_lock
 from app.models import TERMINAL_STATES, Conversation, ConvState, Event, LlmCall, Message, Shipment
@@ -96,15 +96,8 @@ class ConversationService:
     ) -> ConversationService:
         s = settings or get_settings()
         svc = cls(sm, settings=s)
-        if s.llm_enabled and (s.anthropic_api_key or s.llm_use_profile):
-            svc.llm = AnthropicProvider(
-                s.anthropic_api_key or None,
-                model_nlu=s.llm_model_nlu,
-                model_nlg=s.llm_model_nlg,
-                timeout_s=s.llm_timeout_s,
-                sink=svc._record_llm,
-                nlg_enabled=s.llm_nlg_enabled,
-            )
+        if (llm := build_provider(s, sink=svc._record_llm)) is not None:
+            svc.llm = llm
         return svc
 
     async def _record_llm(self, u: LlmUsage) -> None:
@@ -116,7 +109,13 @@ class ConversationService:
                     model=u.model,
                     tokens_in=u.tokens_in,
                     tokens_out=u.tokens_out,
-                    cost_inr=cost_inr(u.model, u.tokens_in, u.tokens_out, self.settings.usd_inr),
+                    cost_inr=cost_inr(
+                        u.model,
+                        u.tokens_in,
+                        u.tokens_out,
+                        self.settings.usd_inr,
+                        (self.settings.llm_price_usd_in, self.settings.llm_price_usd_out),
+                    ),
                     latency_ms=u.latency_ms,
                     prompt_hash=u.prompt_hash,
                     ok=u.ok,

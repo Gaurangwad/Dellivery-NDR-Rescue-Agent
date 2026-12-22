@@ -17,8 +17,8 @@ the result back to Dellivery's TMS.
 - `python scripts/probe_tms.py`: re-run the TMS probe (about 8 minutes; stays under the rate limit)
 - `python scripts/probe_tms.py --only-extra`: follow-up experiments only
 - `python scripts/dump_tms_ndrs.py`: dump a fresh tenant's 2,000 seeded NDRs to `data/`
-- `make eval` (`python -m scripts.run_eval`): run the eval suites and rewrite `docs/eval_report.md`; `make eval ARGS=--llm` adds the Claude fallback
-- `python -m scripts.llm_smoke`: one live check of the Claude path (needs `ANTHROPIC_API_KEY`, or `LLM_USE_PROFILE=true` after `ant auth login`)
+- `make eval` (`python -m scripts.run_eval`): run the eval suites and rewrite `docs/eval_report.md`; `make eval ARGS=--llm` adds the configured LLM fallback
+- `python -m scripts.llm_smoke`: one live check of the configured LLM (`--list-models` shows the model ids your key can use). Set `LLM_PROVIDER` (groq, xai, openai, anthropic), `LLM_API_KEY` and `LLM_MODEL_NLU/NLG` in `.env`; see ADR-019
 
 ## Input pack
 Put `dellivery_pack_v1.1.zip` in `pack/` and unzip it there. The pack is not committed.
