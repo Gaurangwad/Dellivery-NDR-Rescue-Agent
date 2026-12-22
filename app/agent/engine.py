@@ -33,6 +33,8 @@ from app.crypto import decrypt, encrypt
 from app.models import ConvState
 from app.tms.writes import WriteResult
 
+VERBATIM_KEYS = frozenset({"no_promise"})  # never rephrased by the LLM
+
 
 class Actions(Protocol):
     async def write(self, action: str, payload: dict[str, Any]) -> WriteResult: ...
@@ -851,9 +853,12 @@ class Engine:
         return self._t("ask_date_slot", lang)
 
     async def _say_soft(self, turn: Turn, key: str, u: nlu.Nlu, **extra: Any) -> None:
-        """Template draft; optionally rephrased by the LLM, sent only if it passes the guard."""
+        """Template draft; optionally rephrased by the LLM, sent only if it passes the guard.
+
+        The refusal of discounts / refunds / free delivery is never rephrased: brands review that
+        wording, so it goes out exactly as written."""
         draft = self._t(key, turn.lang, **extra)
-        if self.nlg and self.llm is not None and turn.masked:
+        if self.nlg and self.llm is not None and turn.masked and key not in VERBATIM_KEYS:
             out = await self.llm.rewrite(draft, turn.masked, turn.lang)
             if out:
                 why = guard.check(out, draft, turn.lang)

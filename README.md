@@ -17,7 +17,7 @@ the result back to Dellivery's TMS.
 - `python scripts/probe_tms.py`: re-run the TMS probe (about 8 minutes; stays under the rate limit)
 - `python scripts/probe_tms.py --only-extra`: follow-up experiments only
 - `python scripts/dump_tms_ndrs.py`: dump a fresh tenant's 2,000 seeded NDRs to `data/`
-- `make eval` (`python -m scripts.run_eval`): run the eval suites and rewrite `docs/eval_report.md`; `make eval ARGS=--llm` adds the configured LLM fallback
+- `make eval` (`python -m scripts.run_eval`): run the eval suites and rewrite `docs/eval_report.md`; `make eval ARGS="--llm --suites golden,hold-out --out docs/eval_report_llm.md"` adds the configured LLM fallback (keeps a free-tier quota in budget)
 - `python -m scripts.llm_smoke`: one live check of the configured LLM (`--list-models` shows the model ids your key can use). Set `LLM_PROVIDER` (groq, xai, openai, anthropic), `LLM_API_KEY` and `LLM_MODEL_NLU/NLG` in `.env`; see ADR-019
 
 ## Input pack

@@ -15,6 +15,7 @@ import statistics
 import sys
 import tempfile
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -122,6 +123,7 @@ async def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--llm", action="store_true", help="use the configured LLM for the NLU fallback")
     ap.add_argument("--out", default=str(ROOT / "docs" / "eval_report.md"))
+    ap.add_argument("--suites", default="golden,hold-out,pack", help="comma-separated subset")
     args = ap.parse_args()
     clock.freeze(NOW)
     llm = None
@@ -137,7 +139,13 @@ async def main() -> int:
 
         llm = build_provider(s, sink=sink)
 
-    suites = [("golden", load_golden(GOLDEN)), ("hold-out", load_golden(HOLDOUT)), ("pack", load_pack())]
+    wanted = set(args.suites.split(","))
+    loaders: dict[str, Callable[[], list[Case]]] = {
+        "golden": lambda: load_golden(GOLDEN),
+        "hold-out": lambda: load_golden(HOLDOUT),
+        "pack": load_pack,
+    }
+    suites = [(n, f()) for n, f in loaders.items() if n in wanted]
     runs: dict[tuple[str, str], tuple[list[Result], FakeTMS, float]] = {}
     for name, cases in suites:
         if not cases:
@@ -176,6 +184,8 @@ async def main() -> int:
             f"LLM: {len(usage)} calls, {sum(not u.ok for u in usage)} failed, "
             f"{sum(u.tokens_in for u in usage)} tokens in / {sum(u.tokens_out for u in usage)} out, "
             f"\u20b9{inr:.2f} in total.",
+            f"Failures by reason: {dict(collections.Counter(u.error for u in usage if not u.ok)) or 'none'}; "
+            "a failed call falls back to the rules, so these turns were scored on rules alone.",
         ]
     lines += [
         "",
@@ -188,7 +198,7 @@ async def main() -> int:
         "NOT_SERVICEABLE are handled).",
         "",
     ]
-    if not load_pack():
+    if "pack" in wanted and not load_pack():
         lines += ["The client pack (300 conversations) is git-ignored and was not present for this run.", ""]
 
     ho = runs.get(("hold-out", "clean"))
@@ -279,7 +289,7 @@ async def main() -> int:
         "",
     ]
     await asyncio.to_thread(Path(args.out).write_text, "\n".join(lines), encoding="utf-8")
-    print(f"wrote {Path(args.out).relative_to(ROOT)}")
+    print(f"wrote {args.out}")
     failed = sum(
         r.status == "fail" or bool(r.safety)
         for (n, _), (res, _, _) in runs.items()

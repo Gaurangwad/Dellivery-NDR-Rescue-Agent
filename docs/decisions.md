@@ -412,4 +412,14 @@ there is no key. The rule lexicons are the main thing to grow from week-1 transc
 - **No guessed model ids.** `LLM_MODEL_NLU` / `LLM_MODEL_NLG` must be set for these providers;
   `python -m scripts.llm_smoke --list-models` lists what the key can use. Costs are tracked at
   `LLM_PRICE_USD_IN/OUT` (0 on a free tier).
+- **First live run (Groq, `openai/gpt-oss-120b`).** All smoke-test calls succeeded at ~0.8 s and
+  ₹0. The free key allows 100 requests a day and 8,000 tokens a minute, so the LLM is a fallback
+  for demos, not production capacity; when it is rate-limited the bot carries on with rules. An
+  unpaced eval burst got 429s on 82 of 92 calls. Fixes: `LLM_REASONING_EFFORT=low` (output tokens
+  down about 4x on gpt-oss), `LLM_MIN_INTERVAL_S` pacing, and `run_eval --suites` so an LLM eval
+  can skip the 300-case pack. Paced, golden + hold-out with the LLM on: 13 calls, none failed,
+  every case passed (`docs/eval_report_llm.md`).
+- **The no-promise refusal is never rephrased.** The first LLM eval showed the model rewording
+  the brand's "no discount / refund" refusal. It stayed a refusal, but that wording is reviewed by
+  brands, so it now always goes out verbatim (`VERBATIM_KEYS`).
 

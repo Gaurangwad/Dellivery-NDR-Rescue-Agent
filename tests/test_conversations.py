@@ -261,3 +261,33 @@ async def test_yes_send_it_is_not_a_yes_to_a_return(svc: ConversationService, fa
         svc, fake, ["I don't want it, return it", "yes send it"], reason_code="CUSTOMER_REFUSED"
     )
     assert fake.applied[(awb, "rto")] == 0
+
+
+class _EagerRewriter:
+    """An LLM that rephrases everything it is offered."""
+
+    def __init__(self) -> None:
+        self.drafts: list[str] = []
+
+    async def classify(self, masked_text: str, context: dict[str, object]) -> None:
+        return None
+
+    async def rewrite(self, draft: str, masked_customer_text: str, language: str) -> str:
+        self.drafts.append(draft)
+        return draft + " Happy to help!"
+
+
+async def test_no_promise_refusal_is_never_rephrased(
+    sm: async_sessionmaker[AsyncSession], fake: FakeTMS
+) -> None:
+    from app.agent.templates import T
+    from tests.conftest import VirtualTime, make_client
+
+    llm = _EagerRewriter()
+    vt = VirtualTime()
+    svc = ConversationService(sm, llm=llm, client_factory=lambda k: make_client(fake, vt, k))
+    _, _, replies = await chat(
+        svc, fake, ["give me a discount and I'll take it"], reason_code="CUSTOMER_REFUSED"
+    )
+    assert replies[-1][0].startswith(T["no_promise"]["en"][:20])
+    assert not any(d.startswith(T["no_promise"]["en"][:20]) for d in llm.drafts)

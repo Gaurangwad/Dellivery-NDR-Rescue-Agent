@@ -8,6 +8,7 @@ unmasked.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import logging
@@ -291,6 +292,8 @@ class OpenAICompatProvider:
         sink: UsageSink | None = None,
         nlg_enabled: bool = True,
         json_mode: bool = True,
+        reasoning_effort: str = "",
+        min_interval_s: float = 0.0,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self._http = httpx.AsyncClient(
@@ -301,6 +304,11 @@ class OpenAICompatProvider:
         )
         self.model_nlu, self.model_nlg = model_nlu, model_nlg
         self.sink, self.nlg_enabled, self.json_mode = sink, nlg_enabled, json_mode
+        self.reasoning_effort = reasoning_effort
+        # Free tiers cap tokens per minute; spacing calls avoids bursts of 429s.
+        self.min_interval_s = min_interval_s
+        self._pace = asyncio.Lock()
+        self._last = 0.0
 
     async def _call(self, purpose: str, model: str, system: str, user: str, *, json_out: bool) -> str | None:
         phash = hashlib.sha256((system + user).encode()).hexdigest()[:16]
@@ -314,7 +322,15 @@ class OpenAICompatProvider:
         }
         if json_out and self.json_mode:
             body["response_format"] = {"type": "json_object"}
+        if self.reasoning_effort:
+            body["reasoning_effort"] = self.reasoning_effort
         try:
+            if self.min_interval_s:
+                async with self._pace:
+                    wait = self._last + self.min_interval_s - time.monotonic()
+                    if wait > 0:
+                        await asyncio.sleep(wait)
+                    self._last = time.monotonic()
             resp = await self._http.post("chat/completions", json=body)
             if resp.status_code >= 400:
                 usage.error = f"http_{resp.status_code}"  # 429 on a free tier is normal: rules take over
@@ -412,6 +428,8 @@ def build_provider(s: Any, sink: UsageSink | None = None) -> LlmProvider | None:
         sink=sink,
         nlg_enabled=s.llm_nlg_enabled,
         json_mode=s.llm_json_mode,
+        reasoning_effort=s.llm_reasoning_effort,
+        min_interval_s=s.llm_min_interval_s,
     )
 
 

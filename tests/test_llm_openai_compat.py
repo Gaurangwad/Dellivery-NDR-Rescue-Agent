@@ -158,3 +158,11 @@ def test_config_and_factory() -> None:
 def test_env_example_parses() -> None:
     s = Settings(_env_file=".env.example")
     assert s.llm_provider == "groq" and s.llm_api_key == "" and s.llm_model_nlu == ""
+
+
+async def test_reasoning_effort_is_sent_when_set() -> None:
+    seen: list[dict[str, Any]] = []
+    p = provider([json.dumps(GOOD)], seen, [])
+    p.reasoning_effort = "low"
+    await p.classify("hmm", {})
+    assert seen[0]["reasoning_effort"] == "low"

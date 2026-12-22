@@ -46,6 +46,10 @@ class Settings(BaseSettings):
     llm_json_mode: bool = Field(
         True, description="Send response_format=json_object (turn off if the host rejects it)"
     )
+    llm_reasoning_effort: str = Field(
+        "", description="low|medium|high for reasoning models (gpt-oss); empty = not sent"
+    )
+    llm_min_interval_s: float = Field(0.0, description="Minimum seconds between LLM calls (free-tier pacing)")
     llm_price_usd_in: float = Field(0.0, description="USD per million input tokens, for cost tracking")
     llm_price_usd_out: float = Field(0.0, description="USD per million output tokens")
     anthropic_api_key: str = ""
