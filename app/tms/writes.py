@@ -72,6 +72,7 @@ def mask_shipment(body: Any) -> dict[str, Any] | None:
         "next_attempt": body.get("next_attempt"),
         "payment_mode": body.get("payment_mode"),
         "opted_out": body.get("opted_out"),
+        "payment_link": body.get("payment_link"),  # not PII: a per-AWB pay URL
         "address": {"city": addr.get("city"), "pincode": addr.get("pincode")} if addr else None,
         "timeline_events": [t.get("event") for t in body.get("timeline", [])] if "timeline" in body else None,
     }

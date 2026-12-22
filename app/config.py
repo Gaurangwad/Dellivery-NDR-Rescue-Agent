@@ -39,8 +39,9 @@ class Settings(BaseSettings):
     reminder_delay_seconds: int = Field(4 * 3600, description="No-reply delay before the single reminder")
     llm_enabled: bool = Field(True, description="False = templates only (the bot must still work)")
     anthropic_api_key: str = ""
-    llm_model_nlu: str = "claude-haiku-5-5"
-    llm_model_nlg: str = "claude-haiku-5-5"
+    llm_model_nlu: str = "claude-opus-5-5"
+    llm_model_nlg: str = "claude-opus-5-5"
+    llm_nlg_enabled: bool = Field(True, description="Let the LLM phrase non-transactional replies (guarded)")
     llm_timeout_s: float = 12.0
     usd_inr: float = 85.0
     channel_cost_inr_per_message: float = Field(0.0, description="Per outbound message (web chat = 0)")

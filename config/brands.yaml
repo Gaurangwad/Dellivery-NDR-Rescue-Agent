@@ -1,0 +1,32 @@
+# Per-brand policy (G2). The engine never hard-codes a brand: anything brand-specific lives here.
+# Keys under `default` apply to every brand unless the brand overrides them.
+#
+#   display_name     how the brand is named to the customer
+#   allow_prepaid    may the agent offer to switch COD to an online payment link?
+#   reattempt_days   how many days ahead a re-attempt may be booked (TMS hard limit: 3)
+#   allowed_slots    slots the brand's couriers run
+#   confirm_rto      read back before marking RTO (always true: never write without confirmation)
+#   max_unclear      unclear replies before the desk is flagged
+default:
+  allow_prepaid: true
+  reattempt_days: 3
+  allowed_slots: [morning, afternoon, evening]
+  max_unclear: 2
+
+brands:
+  Wakefit:
+    display_name: Wakefit
+  Mamaearth:
+    display_name: Mamaearth
+  boAt:
+    display_name: boAt
+  Lenskart Lite:
+    display_name: Lenskart
+  Bombay Shaving Co:
+    display_name: Bombay Shaving Company
+  The Souled Store:
+    display_name: The Souled Store
+  Sugar Cosmetics:
+    display_name: SUGAR Cosmetics
+  Plum:
+    display_name: Plum

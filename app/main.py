@@ -1,4 +1,4 @@
-"""FastAPI entry point. Routers for chat, console and eval hooks are added in later phases."""
+"""FastAPI entry point. The chat UI and ops console routers are added in Phase 5."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from typing import Any
 from fastapi import FastAPI
 
 from app import db
+from app.agent.service import ConversationService
 from app.config import get_settings
 from app.tms import client as tms_client
 from app.tms.drainer import conversation_key_resolver, run_forever
@@ -29,6 +30,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await db.create_all()  # Postgres is migrated with `alembic upgrade head` before start
     sm = db.sessionmaker()
     tms_client.set_default_observer(db_observer(sm))
+    if getattr(app.state, "service", None) is None:  # tests may install their own
+        app.state.service = ConversationService.from_settings(sm, settings)
     tasks = [
         asyncio.create_task(
             run_forever(sm, conversation_key_resolver(sm, settings.tms_api_key)), name="outbox-drainer"
@@ -48,6 +51,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 def create_app() -> FastAPI:
     app = FastAPI(title="Dellivery NDR Rescue Agent", version="0.1.0", lifespan=lifespan)
+    app.state.service = None
+    if get_settings().eval_hooks_enabled:
+        from app.api.eval import router as eval_router
+
+        app.include_router(eval_router)
 
     @app.get("/healthz")
     async def healthz() -> dict[str, Any]:

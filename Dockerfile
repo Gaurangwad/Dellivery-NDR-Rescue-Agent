@@ -4,6 +4,7 @@ WORKDIR /app
 
 COPY pyproject.toml README.md ./
 COPY app ./app
+COPY config ./config
 RUN pip install .
 
 COPY alembic.ini ./

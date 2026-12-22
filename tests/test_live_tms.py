@@ -58,3 +58,27 @@ async def _take(it, n):  # type: ignore[no-untyped-def]
         i += 1
         if i >= n:
             return
+
+
+async def test_live_conversation(sm: async_sessionmaker[AsyncSession]) -> None:
+    """One Hinglish re-attempt conversation through the service against the real sandbox."""
+    from app.agent.service import ConversationService
+
+    async with httpx.AsyncClient() as h:
+        key = (await h.post(f"{BASE}/v1/sandbox/tenants", json={"name": "ndr-rescue-live-conv"})).json()["api_key"]
+    c = TmsClient(key, base_url=BASE)
+    ndr = await c.create_sandbox_ndr("CUSTOMER_NOT_REACHABLE", "hinglish", "Live Test")
+    svc = ConversationService(sm, client_factory=lambda k: c)
+    cid, opening = await svc.start(ndr["awb"], key)
+    assert opening
+    day = clock.today_ist() + dt.timedelta(days=1)
+    word = "kal"
+    if day.weekday() == 6:
+        day, word = day + dt.timedelta(days=1), "parso"
+    await svc.message(cid, f"{word} shaam ko bhej do")
+    replies = await svc.message(cid, "haan sahi hai")
+    assert "✅" in replies[0].text
+    shp = await c.get_shipment(ndr["awb"])
+    assert shp["next_attempt"] == {"date": day.isoformat(), "slot": "evening"}
+    assert sum(1 for t in shp["timeline"] if t["event"] == "REATTEMPT_SCHEDULED") == 1
+    await c.aclose()

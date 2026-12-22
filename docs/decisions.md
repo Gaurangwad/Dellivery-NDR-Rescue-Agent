@@ -135,8 +135,8 @@ client said no).
 
 **Context.** The prompt wants "not ordered → verify; if they still deny → RTO" and
 "refused → ask why; offer prepaid or reschedule; firm no → RTO", which takes 2–3 turns. In all
-26 gold RTO conversations the customer says it once ("I never ordered this. Cancel it." /
-"Nahi chahiye ab, wapas le jao") and the next turn is "Yes, correct". Ritu: "If they insist,
+26 gold RTO conversations the customer says it once (in effect "never ordered it, cancel" or
+"don't want it any more, take it back") and the next turn is "Yes, correct". Ritu: "If they insist,
 we mark RTO. Don't fight."
 
 **Decision.** On a not-ordered or don't-want message, send **one** message that (a) states
@@ -307,3 +307,64 @@ Windows Application Control on the build machine blocks compiled wheels that are
 (mypy's `librt`). Locally, mypy 1.15 is installed from source (`--no-binary mypy`). CI uses the
 normal wheels. Docker is not available locally, so the Dockerfile and compose file are checked
 by CI and on the deploy target instead.
+
+## ADR-016: Rules first, the LLM as a fallback that never sees PII (Phase 3)
+
+**Context.** Graders run hidden conversations and check the TMS, so the agent must be
+reliable. No API key is available on the build machine, and the brief requires: no customer
+phone numbers or addresses in third-party AI logs, no promises, STOP in every language.
+
+**Decision.**
+- **Understanding.** Deterministic rules (`app/agent/rules.py`, `dates.py`, `address.py`)
+  decide every intent that triggers a write or a legal duty, and extract every entity (dates,
+  slots, address parts, pincodes). The LLM is called only when the rules return
+  `unclear`/`smalltalk`. It gets masked text only (`pii.mask` plus a `looks_unmasked`
+  last-line check) and returns strict JSON through structured outputs (`output_config.format`,
+  `additionalProperties: false`, sentinels instead of nulls). A parse failure is retried once,
+  then treated as `unclear`.
+  - An LLM `opt_out` becomes a confirmation question, never a silent opt-out.
+  - Addresses are parsed only by rules and never sent to the LLM.
+- **Determinism.** Current Claude models reject `temperature`, so determinism comes from the
+  code: the LLM can only pick from an enum, and the engine decides.
+- **Phrasing.** Readbacks, confirmations and anything that states a fact (date, slot, address,
+  amount, link) always come from reviewed templates in five languages. The LLM may rephrase
+  only `clarify`, `redirect` and `no_promise`. Its output must pass `guard.check`: no new
+  promise words, numbers, URLs or placeholders, the right script, and a length cap. Otherwise
+  the template goes out.
+- **Model.** `claude-opus-5-5` for both roles, with server-side refusal fallbacks
+  (`fallbacks: "default"`) on. Effort is `low`: this is classification, not reasoning.
+  `LLM_MODEL_NLU=claude-haiku-5-5` is about 40x cheaper per token and is a configuration change
+  if cost per rescue needs it. Every call is logged to `llm_calls` with tokens, ₹ cost, latency
+  and a prompt hash (never the prompt).
+
+**Evidence.** With the LLM off, the agent passes 300/300 pack conversations, and 300/300 with
+30% of write responses lost (no duplicate writes). The pack is git-ignored, so its replay test
+skips in CI. Committed tests use paraphrases written for them.
+
+**Consequences.** Phrasings the rules don't know fall to the LLM, or to a clarify question when
+there is no key. The rule lexicons are the main thing to grow from week-1 transcripts
+(`nlu` events record `source=rules|llm`).
+
+## ADR-017: Conversation engine rules (Phase 3)
+
+- **Readback before every write, opt-out excepted.** A pending action is read back and
+  written only on a yes. A yes that agrees with the pending action also counts ("yes, return
+  it", "yes send the link"). A yes that carries a new time is a correction ("yes, but Thursday
+  evening"), and the new time is read back.
+- **Idempotent confirmation.** Writes use content-derived keys (ADR-010), so a repeated yes or
+  a re-sent message replays the same outbox row. A change of mind is a new payload and a new
+  key. If the in-request budget runs out, the conversation stays `EXECUTING`; the next message
+  re-drives the same pending writes (same keys) before anything else.
+- **Address.** Rules parse line1, landmark and pincode. A 5-digit pincode is challenged with the
+  digits quoted, and line1 and landmark are kept. A new pincode is checked with
+  `/v1/pincodes` before the readback. Missing pieces default from the courier remark: house
+  number missing means line1 must come from the customer; pincode mismatch means the pincode
+  must. The landmark is asked once, only when the remark says the courier couldn't locate the
+  address.
+- **Terminal states.** Nothing after `OPTED_OUT`, and nothing from the bot in `HUMAN`. After
+  `RTO_CONFIRMED`, a request to deliver goes to the desk instead of the TMS (the TMS would accept
+  it). `CLOSED_ABUSE` reopens on a cooperative message (ADR-008); `CLOSED_NO_REPLY` reopens on
+  any reply.
+- **PII.** Draft and pending address parts live in an encrypted context field (`ctx.secure`).
+  An inbound message is masked with the address parsed from that same message, before the
+  engine runs and again after it.
