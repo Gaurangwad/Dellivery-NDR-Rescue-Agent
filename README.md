@@ -4,8 +4,8 @@ AI agent that rescues failed cash-on-delivery shipments (NDRs) for Dellivery: it
 customer on a WhatsApp-style chat in their own language, fixes the delivery problem, and writes
 the result back to Dellivery's TMS.
 
-> Status: Phases 1-5 done (discovery, foundation, agent, evaluation, product). Next: Phase 6
-> (deploy, live URLs), then the bonus items.
+> Status: Phases 1-5 done (discovery, foundation, agent, evaluation, product). Phase 6 (deploy)
+> is ready to go: see [`docs/deploy.md`](docs/deploy.md). Live URLs will be listed here.
 
 **The rule that shapes everything:** the LLM understands and talks; deterministic code decides
 and acts. Every TMS write, date, slot, pincode check and refusal comes from code. The LLM only
@@ -61,6 +61,7 @@ flowchart LR
 - [`docs/pack_analysis.md`](docs/pack_analysis.md): schemas, distributions, transcript requirements, edge cases
 - [`docs/tms_observed.md`](docs/tms_observed.md): how the TMS sandbox really behaves (probed, not guessed)
 - [`docs/decisions.md`](docs/decisions.md): ADR log (ADR-020 covers the chat, console, reminders and intake)
+- [`docs/deploy.md`](docs/deploy.md): deploying with the Render blueprint, or anywhere that runs a container
 - [`docs/eval_report.md`](docs/eval_report.md): latest `make eval` results (golden, hold-out and pack suites, clean and faulty TMS)
 
 ## Running locally

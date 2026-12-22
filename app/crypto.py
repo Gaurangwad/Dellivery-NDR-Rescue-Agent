@@ -27,11 +27,20 @@ def fingerprint(secret: str, length: int = 12) -> str:
     return hashlib.sha256(secret.encode()).hexdigest()[:length]
 
 
+def fernet_key(secret: str) -> bytes:
+    """Use a Fernet key as is; derive one from any other secret (e.g. one a host generated)."""
+    try:
+        Fernet(secret.encode())
+        return secret.encode()
+    except ValueError:
+        return base64.urlsafe_b64encode(hashlib.sha256(secret.encode()).digest())
+
+
 @lru_cache
 def _fernet() -> Fernet:
     key = get_settings().pii_encryption_key
     if key:
-        return Fernet(key.encode())
+        return Fernet(fernet_key(key))
     if get_settings().app_env == "prod":
         raise RuntimeError("PII_ENCRYPTION_KEY must be set in prod")
     return Fernet(base64.urlsafe_b64encode(hashlib.sha256(_DEV_SECRET).digest()))

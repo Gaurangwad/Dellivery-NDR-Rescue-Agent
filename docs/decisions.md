@@ -471,3 +471,31 @@ there is no key. The rule lexicons are the main thing to grow from week-1 transc
 - **One deployable.** FastAPI serves the built React app from `web/dist`, as a 404 fallback for
   browser GETs outside `/api`, so unknown API paths still get a JSON 404/405. The Docker image
   builds the UI in a Node stage and runs as a non-root user.
+
+## ADR-021: Review fixes and production deployment (Phase 6)
+
+- **Deferred writes finish on their own.** When a write ran out of its 25 s budget, the
+  customer was told "we'll confirm shortly", but nothing moved the conversation on when the
+  drainer later settled the write: a customer who said nothing stayed in EXECUTING, skipped by
+  reminders and the desk queue. The drainer now calls `ConversationService.resume` for every
+  settled write. It re-runs the pending steps under the conversation lock: confirmed steps
+  return `already` with no request, so there is no double write. The customer gets the
+  confirmation, or the desk gets a failed write.
+- **Follow-up rules in one place.** The reminder and no-reply rules are in `app/followup.py`,
+  each as SQL (to find candidates) next to Python (to re-check under the lock). The earlier
+  re-check missed a reply that landed between the scan and the send.
+- **Queries.** Metrics aggregate in SQL over a window subquery, not whole tables or id lists.
+  The console list and detail views load only the columns they show, so encrypted PII is not
+  decrypted on every refresh. Eleven indexes that no query used, or that repeated the leading
+  column of a unique or composite index, were dropped. `conversations.updated_at` (the
+  console's sort) got one.
+- **HTTP hardening.** CSP, `Referrer-Policy: no-referrer` (the chat link is its own secret),
+  frame-deny, and HSTS in prod, applied as pure ASGI middleware so SSE is not buffered. There
+  are in-memory rate limits on the public chat (12/min per conversation) and the webhook.
+  `APP_ENV=prod` refuses to start without a PII key and a 16+ character console token.
+  `/healthz` checks the database.
+- **Host.** Render via `render.yaml`: Docker, an always-on plan, managed Postgres, generated
+  secrets. Not serverless (Vercel, Lambda) and not a free plan that sleeps: the scheduler,
+  poller and drainer run in-process and must keep running. Host conveniences: a `postgres://`
+  URL with `sslmode` is rewritten for asyncpg; any 32+ character secret is accepted as the PII
+  key (hashed into a Fernet key); `PUBLIC_BASE_URL` falls back to `RENDER_EXTERNAL_URL`.

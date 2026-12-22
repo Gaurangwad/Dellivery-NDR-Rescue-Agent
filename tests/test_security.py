@@ -56,3 +56,21 @@ async def test_headers_health_and_chat_limit(
         security.chat_messages.buckets.clear()
         codes = [(await c.post("/api/chat/nope/messages", json={"text": "hi"})).status_code for _ in range(8)]
     assert codes[:6] == [404] * 6 and codes[-1] == 429  # burst of 6, then limited
+
+
+def test_host_style_settings() -> None:
+    s = Settings(_env_file=None, database_url="postgres://u:p@h:5432/db?sslmode=require")  # type: ignore[call-arg]
+    assert s.database_url == "postgresql+asyncpg://u:p@h:5432/db?ssl=require"
+    assert Settings(_env_file=None).database_url.startswith("sqlite+aiosqlite")
+
+
+def test_any_long_secret_works_as_pii_key() -> None:
+    from cryptography.fernet import Fernet
+
+    from app.crypto import fernet_key
+
+    real = Fernet.generate_key().decode()
+    assert fernet_key(real) == real.encode()
+    derived = fernet_key("a-random-secret-a-host-generated-for-us")
+    Fernet(derived)  # valid
+    assert derived == fernet_key("a-random-secret-a-host-generated-for-us")  # stable across restarts

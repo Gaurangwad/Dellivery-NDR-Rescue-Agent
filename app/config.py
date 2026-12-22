@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from pydantic import Field, model_validator
+from pydantic import AliasChoices, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEMO_TMS_KEY = "tms_demo0000fake"  # only ever accepted by the in-memory fake
@@ -15,8 +15,15 @@ class Settings(BaseSettings):
 
     # --- core ---
     app_env: str = Field("dev", description="dev | test | prod")
-    database_url: str = Field("sqlite+aiosqlite:///./data/ndr.db", description="SQLAlchemy async URL")
-    public_base_url: str = Field("http://localhost:8000", description="Base URL used in links and webhooks")
+    database_url: str = Field(
+        "sqlite+aiosqlite:///./data/ndr.db",
+        description="SQLAlchemy async URL; a plain postgres:// URL from a host is accepted too",
+    )
+    public_base_url: str = Field(
+        "http://localhost:8000",
+        validation_alias=AliasChoices("PUBLIC_BASE_URL", "RENDER_EXTERNAL_URL"),
+        description="Base URL used in links and webhooks (Render's own URL if not set)",
+    )
     pii_encryption_key: str = Field(
         "",
         description="Fernet key for raw PII columns. Empty in dev = derived from a fixed dev secret (never in prod).",
@@ -88,14 +95,25 @@ class Settings(BaseSettings):
         "", description="If set, console/API calls need 'Authorization: Bearer <token>'"
     )
 
+    @field_validator("database_url")
+    @classmethod
+    def _async_driver(cls, url: str) -> str:
+        """Hosts hand out postgres://...?sslmode=require; asyncpg wants its own scheme and ssl=."""
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                url = "postgresql+asyncpg://" + url[len(prefix) :]
+        if url.startswith("postgresql+asyncpg://"):
+            url = url.replace("sslmode=", "ssl=").replace("&channel_binding=require", "")
+        return url
+
     @model_validator(mode="after")
     def _checks(self) -> Settings:
         if self.app_env == "prod":
             problems = []
             if self.tms_fake:
                 problems.append("TMS_FAKE must be off")
-            if not self.pii_encryption_key:
-                problems.append("PII_ENCRYPTION_KEY must be set")
+            if len(self.pii_encryption_key) < 32:
+                problems.append("PII_ENCRYPTION_KEY must be set (a Fernet key or a 32+ char secret)")
             if len(self.console_token) < 16:
                 problems.append("CONSOLE_TOKEN must be set (16+ characters)")
             if self.tms_webhook_token and len(self.tms_webhook_token) < 16:
