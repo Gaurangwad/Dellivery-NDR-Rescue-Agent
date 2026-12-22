@@ -58,14 +58,14 @@ def sessionmaker() -> async_sessionmaker[AsyncSession]:
     return _sessionmaker
 
 
-@asynccontextmanager
-async def session_scope() -> AsyncIterator[AsyncSession]:
-    async with sessionmaker()() as session:
-        try:
-            yield session
-        except BaseException:
-            await session.rollback()
-            raise
+async def ping() -> bool:
+    """Cheap liveness check for /healthz."""
+    try:
+        async with sessionmaker()() as s:
+            await s.execute(text("SELECT 1"))
+        return True
+    except Exception:
+        return False
 
 
 async def create_all() -> None:
@@ -88,10 +88,11 @@ async def dispose() -> None:
 # Per-AWB serialisation.
 #
 # In-process: an asyncio.Lock per AWB (one service instance in the pilot).
-# Across processes on Postgres: a transaction-scoped advisory lock taken by
-# callers that also hold a DB transaction (`pg_awb_lock`). Together with the
-# unique (awb, action, idem_key) constraint on the outbox, two concurrent
-# requests can never both send the same write.
+# Across processes on Postgres: a transaction-scoped advisory lock (`pg_awb_lock`)
+# held while an outbox row is found or created, so two processes agree on one row.
+# It is not held while the row is sent: two processes could each POST the same row,
+# but with the same Idempotency-Key, so the TMS applies it once. One process holds
+# the in-process lock for the whole write.
 # ---------------------------------------------------------------------------
 
 _awb_locks: WeakValueDictionary[str, asyncio.Lock] = WeakValueDictionary()

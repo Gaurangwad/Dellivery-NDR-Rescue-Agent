@@ -103,6 +103,14 @@ def state_shows(action: str, payload: dict[str, Any], shipment: dict[str, Any]) 
     raise ValueError(f"unknown action {action}")
 
 
+async def _find_outbox(s: AsyncSession, awb: str, action: str, key: str) -> Outbox | None:
+    return (
+        await s.execute(
+            select(Outbox).where(Outbox.awb == awb, Outbox.action == action, Outbox.idem_key == key)
+        )
+    ).scalar_one_or_none()
+
+
 @dataclass
 class WriteResult:
     status: str  # confirmed | failed | deferred
@@ -136,7 +144,8 @@ class WriteExecutor:
         # Deadlines are compared inside the client, so default to the client's own clock.
         self._monotonic = monotonic or client.monotonic
 
-    async def _event(self, s: AsyncSession, row: Outbox, type_: str, payload: dict[str, Any]) -> None:
+    @staticmethod
+    def _event(s: AsyncSession, row: Outbox, type_: str, payload: dict[str, Any]) -> None:
         s.add(Event(conversation_id=row.conversation_id, awb=row.awb, type=type_, payload=payload))
 
     async def _load_or_create(
@@ -146,11 +155,7 @@ class WriteExecutor:
         key = make_idem_key(tenant_fp, awb, action, payload)
         async with self.sm() as s:
             await pg_awb_lock(s, awb)
-            existing = (
-                await s.execute(
-                    select(Outbox).where(Outbox.awb == awb, Outbox.action == action, Outbox.idem_key == key)
-                )
-            ).scalar_one_or_none()
+            existing = await _find_outbox(s, awb, action, key)
             if existing is not None:
                 return existing.id, False
             row = Outbox(
@@ -164,7 +169,7 @@ class WriteExecutor:
                 status=OutboxStatus.PENDING,
             )
             s.add(row)
-            await self._event(
+            self._event(
                 s,
                 row,
                 "tms.write.queued",
@@ -174,14 +179,9 @@ class WriteExecutor:
                 await s.commit()
             except IntegrityError:
                 await s.rollback()
-                existing = (
-                    await s.execute(
-                        select(Outbox).where(
-                            Outbox.awb == awb, Outbox.action == action, Outbox.idem_key == key
-                        )
-                    )
-                ).scalar_one()
-                return existing.id, False
+                found = await _find_outbox(s, awb, action, key)
+                assert found is not None  # the unique constraint just told us it exists
+                return found.id, False
             return row.id, True
 
     async def execute(
@@ -249,7 +249,7 @@ class WriteExecutor:
                     except TmsHttpError as exc:
                         return await self._fail(s, row, exc.code, exc.message)
                     applied = state_shows(row.action, payload, shp)
-                    await self._event(
+                    self._event(
                         s,
                         row,
                         "tms.reconcile",
@@ -280,7 +280,7 @@ class WriteExecutor:
                     return await self._defer(s, row, str(exc))
                 except TmsAmbiguous as exc:
                     row.last_error = f"AMBIGUOUS: {exc}"
-                    await self._event(
+                    self._event(
                         s,
                         row,
                         "tms.write.retry",
@@ -304,7 +304,7 @@ class WriteExecutor:
                     return await self._confirm(s, row, resp, by="response")
                 # 2xx that does not reflect our payload: a stale idempotent replay or a TMS
                 # oddity. Never call it confirmed on faith; check the real state.
-                await self._event(
+                self._event(
                     s,
                     row,
                     "tms.write.verify_mismatch",
@@ -328,7 +328,7 @@ class WriteExecutor:
         row.response_masked = mask_shipment(body)
         row.last_error = None
         row.next_attempt_at = None
-        await self._event(
+        self._event(
             s,
             row,
             "tms.write.confirmed",
@@ -340,16 +340,14 @@ class WriteExecutor:
     async def _fail(self, s: AsyncSession, row: Outbox, code: str, message: str) -> WriteResult:
         row.status = OutboxStatus.FAILED
         row.last_error = f"{code}: {message}"
-        await self._event(
-            s, row, "tms.write.failed", {"action": row.action, "code": code, "message": message}
-        )
+        self._event(s, row, "tms.write.failed", {"action": row.action, "code": code, "message": message})
         await s.commit()
         return WriteResult("failed", row.id, row.idem_key, error_code=code, error_message=message)
 
     async def _defer(self, s: AsyncSession, row: Outbox, reason: str) -> WriteResult:
         row.last_error = f"DEFERRED: {reason}"
         row.next_attempt_at = clock.now()
-        await self._event(
+        self._event(
             s, row, "outbox.deferred", {"action": row.action, "reason": reason, "attempts": row.attempts}
         )
         await s.commit()

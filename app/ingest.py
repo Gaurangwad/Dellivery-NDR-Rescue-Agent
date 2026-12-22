@@ -33,6 +33,17 @@ async def seen(svc: ConversationService, awb: str, ndr_id: str) -> bool:
         return row.first() is not None
 
 
+async def _unseen(svc: ConversationService, ndrs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The NDRs not taken in yet, checked in one query (ingest() re-checks each, for races)."""
+    awbs = {str(n.get("awb") or "") for n in ndrs}
+    async with svc.sm() as s:
+        rows = await s.execute(
+            select(WebhookReceipt.awb, WebhookReceipt.ndr_id).where(WebhookReceipt.awb.in_(awbs))
+        )
+        taken = {(r.awb, r.ndr_id) for r in rows}
+    return [n for n in ndrs if (str(n.get("awb") or ""), str(n.get("ndr_id") or "")) not in taken]
+
+
 async def ingest(svc: ConversationService, ndr: dict[str, Any], api_key: str, source: str) -> str | None:
     """Open a conversation for this NDR unless it was already taken in. Returns the id if opened."""
     awb, ndr_id = str(ndr.get("awb") or ""), str(ndr.get("ndr_id") or "")
@@ -84,7 +95,7 @@ async def poll_once(
                 )
             )
             recent = [n for n in body.get("data") or [] if (t := _attempted_at(n)) is not None and t >= since]
-            for ndr in recent:
+            for ndr in await _unseen(svc, recent) if recent else []:
                 if len(opened) >= max_new:
                     return opened
                 if (cid := await ingest(svc, ndr, api_key, "poll")) is not None:

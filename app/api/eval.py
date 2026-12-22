@@ -13,7 +13,8 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from app.agent.service import ConversationService, NotFound, UpstreamError
+from app.agent.service import NotFound, UpstreamError
+from app.api.deps import service
 
 router = APIRouter(prefix="/api/eval", tags=["eval"])
 
@@ -27,15 +28,10 @@ class MessageBody(BaseModel):
     text: str = Field(max_length=4000)
 
 
-def _svc(request: Request) -> ConversationService:
-    svc: ConversationService = request.app.state.service
-    return svc
-
-
 @router.post("/conversations")
 async def start_conversation(body: StartBody, request: Request) -> dict[str, Any]:
     try:
-        cid, replies = await _svc(request).start(body.awb, body.tms_api_key, source="eval")
+        cid, replies = await service(request).start(body.awb, body.tms_api_key, source="eval")
     except NotFound as exc:
         raise HTTPException(404, detail={"code": "NOT_FOUND", "message": f"No NDR for AWB {exc}"}) from exc
     except UpstreamError as exc:
@@ -47,7 +43,7 @@ async def start_conversation(body: StartBody, request: Request) -> dict[str, Any
 @router.post("/conversations/{conversation_id}/messages")
 async def post_message(conversation_id: str, body: MessageBody, request: Request) -> dict[str, Any]:
     try:
-        replies = await _svc(request).message(conversation_id, body.text)
+        replies = await service(request).message(conversation_id, body.text)
     except NotFound as exc:
         raise HTTPException(404, detail={"code": "NOT_FOUND", "message": "No such conversation"}) from exc
     return {"messages": [{"text": r.text} for r in replies]}

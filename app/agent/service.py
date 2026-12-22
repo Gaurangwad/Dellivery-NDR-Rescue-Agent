@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import contextvars
+import datetime as dt
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -19,13 +20,15 @@ from weakref import WeakValueDictionary
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy.orm import joinedload
 
-from app import clock
+from app import clock, followup
 from app.agent import pii
 from app.agent.address import parse_address
 from app.agent.brands import policy_for
 from app.agent.engine import Engine, ShipmentInfo, Turn, flow_for
 from app.agent.llm import LlmProvider, LlmUsage, build_provider, cost_inr
+from app.agent.text import script_for
 from app.bus import Bus
 from app.config import Settings, get_settings
 from app.db import awb_lock
@@ -38,8 +41,6 @@ log = logging.getLogger(__name__)
 
 _current_conv: contextvars.ContextVar[str | None] = contextvars.ContextVar("current_conv", default=None)
 
-SCRIPT_FOR = {"hi": "devanagari", "ta": "tamil"}
-
 
 class NotFound(Exception):
     pass
@@ -47,9 +48,6 @@ class NotFound(Exception):
 
 class Conflict(Exception):
     """The request does not fit the conversation's state (e.g. messaging an opted-out customer)."""
-
-
-REMINDABLE = frozenset({ConvState.OPENED, ConvState.COLLECTING, ConvState.CONFIRMING})
 
 
 class UpstreamError(Exception):
@@ -218,7 +216,7 @@ class ConversationService:
                 flow=flow_for(info.reason_code, info.courier_remark),
                 state=turn.state,
                 language=turn.lang,
-                script=SCRIPT_FOR.get(turn.lang, "latin"),
+                script=script_for(turn.lang),
                 context=turn.ctx,
                 last_bot_at=clock.now() if turn.replies else None,
             )
@@ -245,93 +243,62 @@ class ConversationService:
     async def _message(self, conversation_id: str, text: str) -> list[Reply]:
         text = (text or "").strip()[:2000]
         async with self.sm() as s:
-            conv = await s.get(Conversation, conversation_id)
-            if conv is None:
-                raise NotFound(conversation_id)
-            shipment = await s.get(Shipment, conv.shipment_id)
-            assert shipment is not None
-            api_key = conv.tms_api_key_enc or self.settings.tms_api_key
+            conv, shipment = await self._load(s, conversation_id)
             state, ctx, lang = conv.state, dict(conv.context or {}), conv.language
-            awb = conv.awb
-            info = _info_from_row(shipment)
-
-        client = self.client_factory(api_key)
-        policy = policy_for(info.brand)
-        info.display_brand = policy.display_name
-        executor = WriteExecutor(self.sm, client)
-        engine = Engine(
-            info,
-            policy,
-            _TmsActions(executor, client, awb, conversation_id),
-            now_ist=clock.now_ist(),
-            llm=self.llm,
-            nlg=self.settings.llm_nlg_enabled,
-        )
+            engine = self._build_engine(_info_from_row(shipment), conv, llm=self.llm)
         masked = pii.mask(text, **_known_with_message(engine, ctx, text))
+        inbound_id = await self._store_inbound(conversation_id, text, masked)
+        turn = await engine.handle(state, ctx, lang, text, masked)
+        # re-mask the inbound copy with everything now known (e.g. the address it just gave)
+        remasked = pii.mask(text, **_known_with_message(engine, turn.ctx, text))
+        await self._store_turn(
+            conversation_id, turn, engine, remask=(inbound_id, remasked) if remasked != masked else None
+        )
+        return [Reply(t, src) for t, src in zip(turn.replies, turn.sources, strict=True)]
+
+    async def _store_inbound(self, conversation_id: str, text: str, masked: str) -> str:
         async with self.sm() as s:
-            conv = await s.get(Conversation, conversation_id)
-            assert conv is not None
-            seq = await self._next_seq(s, conversation_id)
-            s.add(
-                Message(
-                    conversation_id=conversation_id,
-                    seq=seq,
-                    direction="in",
-                    sender="customer",
-                    text_enc=text,
-                    masked_text=masked,
-                )
+            conv = await self._get(s, conversation_id)
+            msg = Message(
+                conversation_id=conversation_id,
+                seq=await self._next_seq(s, conversation_id),
+                direction="in",
+                sender="customer",
+                text_enc=text,
+                masked_text=masked,
             )
+            s.add(msg)
             conv.last_customer_at = clock.now()
             if conv.needs_human_reason == "no_reply":  # they came back: off the desk queue
                 conv.needs_human, conv.needs_human_reason = False, None
             await s.commit()
+            msg_id = msg.id
         self.bus.conversation_changed(conversation_id)
+        return msg_id
 
-        turn = await engine.handle(state, ctx, lang, text, masked)
-
+    async def _store_turn(
+        self, conversation_id: str, turn: Turn, engine: Engine, *, remask: tuple[str, str] | None = None
+    ) -> None:
         async with self.sm() as s:
-            conv = await s.get(Conversation, conversation_id)
-            assert conv is not None
-            # re-mask the inbound copy with everything now known (e.g. the address it just gave)
-            remasked = pii.mask(text, **_known_with_message(engine, turn.ctx, text))
-            if remasked != masked:
-                inbound = (
-                    await s.execute(
-                        select(Message)
-                        .where(Message.conversation_id == conversation_id, Message.direction == "in")
-                        .order_by(Message.seq.desc())
-                        .limit(1)
-                    )
-                ).scalar_one()
-                inbound.masked_text = remasked
+            conv = await self._get(s, conversation_id)
+            if remask is not None:
+                inbound = await s.get(Message, remask[0])
+                if inbound is not None:
+                    inbound.masked_text = remask[1]
             await self._persist_turn(s, conv, turn, engine, seq0=await self._next_seq(s, conversation_id))
             await s.commit()
         self.bus.conversation_changed(conversation_id)
-        return [Reply(t, src) for t, src in zip(turn.replies, turn.sources, strict=True)]
 
     # ------------------------------------------------------------------ scheduler
 
-    async def remind(self, conversation_id: str) -> bool:
-        """Send the single reminder, if the conversation still qualifies. Returns True if sent."""
+    async def remind(self, conversation_id: str, cutoff: dt.datetime) -> bool:
+        """Send the single reminder if the conversation still qualifies. Returns True if sent."""
         async with self._lock(conversation_id):
             async with self.sm() as s:
-                conv = await s.get(Conversation, conversation_id)
-                if (
-                    conv is None
-                    or conv.state not in REMINDABLE
-                    or conv.reminder_sent_at is not None
-                    or conv.needs_human
-                    or (
-                        conv.last_customer_at
-                        and conv.last_bot_at
-                        and conv.last_customer_at > conv.last_bot_at
-                    )
-                ):
+                conv, shipment = await self._load(s, conversation_id)
+                if not followup.reminder_due(conv, cutoff):
                     return False
-                shipment = await s.get(Shipment, conv.shipment_id)
-                assert shipment is not None
-                engine = self._engine(_info_from_row(shipment), conv)
+                engine = self._build_engine(_info_from_row(shipment), conv)
                 turn = engine.reminder(conv.state, dict(conv.context or {}), conv.language)
                 await self._persist_turn(s, conv, turn, engine, seq0=await self._next_seq(s, conversation_id))
                 conv.reminder_sent_at = clock.now()
@@ -339,12 +306,12 @@ class ConversationService:
         self.bus.conversation_changed(conversation_id)
         return True
 
-    async def close_no_reply(self, conversation_id: str) -> bool:
+    async def close_no_reply(self, conversation_id: str, cutoff: dt.datetime) -> bool:
         """No answer after the reminder: close and put it on the desk queue (never silently)."""
         async with self._lock(conversation_id):
             async with self.sm() as s:
-                conv = await s.get(Conversation, conversation_id)
-                if conv is None or conv.state in TERMINAL_STATES | {ConvState.HUMAN, ConvState.EXECUTING}:
+                conv = await self._get(s, conversation_id)
+                if not followup.silent(conv, cutoff):
                     return False
                 s.add(_event(conv, "state.changed", {"from": conv.state, "to": ConvState.CLOSED_NO_REPLY}))
                 s.add(_event(conv, "handoff", {"reason": "no_reply"}))
@@ -355,6 +322,28 @@ class ConversationService:
                 await s.commit()
         self.bus.conversation_changed(conversation_id)
         return True
+
+    # ------------------------------------------------------------------ deferred writes
+
+    async def resume(self, conversation_id: str) -> bool:
+        """The drainer finished a deferred write: tell the customer and close the turn.
+        Re-running the steps is safe: every confirmed step returns `already` without a request."""
+        async with self._lock(conversation_id):
+            token = _current_conv.set(conversation_id)
+            try:
+                async with self.sm() as s:
+                    conv, shipment = await self._load(s, conversation_id)
+                    if conv.state != ConvState.EXECUTING:
+                        return False
+                    state, ctx, lang = conv.state, dict(conv.context or {}), conv.language
+                    engine = self._build_engine(_info_from_row(shipment), conv)
+                turn = await engine.resume(state, ctx, lang)
+                if turn.state == ConvState.EXECUTING:
+                    return False  # not settled yet; the drainer will call again
+                await self._store_turn(conversation_id, turn, engine)
+                return True
+            finally:
+                _current_conv.reset(token)
 
     # ------------------------------------------------------------------ desk
 
@@ -400,14 +389,12 @@ class ConversationService:
             raise Conflict("empty message")
         async with self._lock(conversation_id):
             async with self.sm() as s:
-                conv = await self._get(s, conversation_id)
+                conv, _ = await self._load(s, conversation_id)
                 if conv.state == ConvState.OPTED_OUT or (conv.state_before_human == ConvState.OPTED_OUT):
                     raise Conflict("customer opted out: no more messages")
                 if conv.state != ConvState.HUMAN or conv.human_owner != agent:
                     raise Conflict("take over the conversation first")
-                shipment = await s.get(Shipment, conv.shipment_id)
-                assert shipment is not None
-                engine = self._engine(_info_from_row(shipment), conv)
+                engine = self._build_engine(_info_from_row(conv.shipment), conv)
                 s.add(
                     Message(
                         conversation_id=conv.id,
@@ -433,8 +420,18 @@ class ConversationService:
             raise NotFound(conversation_id)
         return conv
 
-    def _engine(self, info: ShipmentInfo, conv: Conversation) -> Engine:
-        """An engine for work outside a customer message (reminder, masking an agent's text)."""
+    @staticmethod
+    async def _load(s: AsyncSession, conversation_id: str) -> tuple[Conversation, Shipment]:
+        """The conversation and its shipment, in one query."""
+        conv = await s.get(Conversation, conversation_id, options=[joinedload(Conversation.shipment)])
+        if conv is None:
+            raise NotFound(conversation_id)
+        return conv, conv.shipment
+
+    def _build_engine(
+        self, info: ShipmentInfo, conv: Conversation, *, llm: LlmProvider | None = None
+    ) -> Engine:
+        """llm=None for work outside a customer message (reminders, resumes, masking desk text)."""
         client = self.client_factory(conv.tms_api_key_enc or self.settings.tms_api_key)
         policy = policy_for(info.brand)
         info.display_brand = policy.display_name
@@ -443,7 +440,8 @@ class ConversationService:
             policy,
             _TmsActions(WriteExecutor(self.sm, client), client, conv.awb, conv.id),
             now_ist=clock.now_ist(),
-            llm=None,
+            llm=llm,
+            nlg=self.settings.llm_nlg_enabled,
         )
 
     # ------------------------------------------------------------------ persistence
@@ -452,6 +450,7 @@ class ConversationService:
         self, s: AsyncSession, conv: Conversation, turn: Turn, engine: Engine, *, seq0: int
     ) -> None:
         prev_state = conv.state
+        known = engine.known_pii(turn.ctx)
         for i, (reply, src) in enumerate(zip(turn.replies, turn.sources, strict=True)):
             s.add(
                 Message(
@@ -460,29 +459,22 @@ class ConversationService:
                     direction="out",
                     sender="bot",
                     text_enc=reply,
-                    masked_text=pii.mask(reply, **engine.known_pii(turn.ctx)),
+                    masked_text=pii.mask(reply, **known),
                     lang=turn.lang,
-                    script=SCRIPT_FOR.get(turn.lang, "latin"),
+                    script=script_for(turn.lang),
                     source=src,
                 )
             )
         if turn.replies:
             conv.last_bot_at = clock.now()
         for type_, payload in turn.events:
-            s.add(Event(conversation_id=conv.id, awb=conv.awb, type=type_, payload=payload))
+            s.add(_event(conv, type_, payload))
         if turn.state != prev_state:
-            s.add(
-                Event(
-                    conversation_id=conv.id,
-                    awb=conv.awb,
-                    type="state.changed",
-                    payload={"from": prev_state, "to": turn.state},
-                )
-            )
+            s.add(_event(conv, "state.changed", {"from": prev_state, "to": turn.state}))
         conv.state = turn.state
         conv.context = turn.ctx
         conv.language = turn.lang
-        conv.script = SCRIPT_FOR.get(turn.lang, "latin")
+        conv.script = script_for(turn.lang)
         if turn.outcome:
             conv.outcome = turn.outcome
             if turn.state in TERMINAL_STATES and conv.resolved_at is None:

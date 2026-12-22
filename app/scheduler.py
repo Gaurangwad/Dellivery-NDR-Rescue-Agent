@@ -1,8 +1,7 @@
 """Background jobs: the single reminder, the no-reply hand-off, and the NDR poller.
 
-One loop, one tick every `scheduler_tick_s`. Each job selects candidates with a query and then
-re-checks inside the service under the conversation lock, so a customer message that lands
-mid-tick wins and nobody gets a reminder after replying.
+One loop, one tick every `scheduler_tick_s`. Each job selects candidates with the SQL form of a
+rule in app/followup.py, and the service re-checks the Python form under the conversation lock.
 """
 
 from __future__ import annotations
@@ -11,13 +10,13 @@ import asyncio
 import datetime as dt
 import logging
 
-from sqlalchemy import and_, or_, select
+from sqlalchemy import select
 
-from app import clock
-from app.agent.service import REMINDABLE, ConversationService
+from app import clock, followup
+from app.agent.service import ConversationService
 from app.config import Settings
 from app.ingest import poll_once
-from app.models import TERMINAL_STATES, Conversation, ConvState
+from app.models import Conversation
 
 log = logging.getLogger(__name__)
 
@@ -36,58 +35,19 @@ async def remind_due(svc: ConversationService, settings: Settings) -> int:
     cutoff = clock.now() - dt.timedelta(seconds=settings.reminder_delay_seconds)
     async with svc.sm() as s:
         ids = (
-            (
-                await s.execute(
-                    select(Conversation.id).where(
-                        Conversation.state.in_(list(REMINDABLE)),
-                        Conversation.reminder_sent_at.is_(None),
-                        Conversation.needs_human.is_(False),
-                        Conversation.last_bot_at < cutoff,
-                        or_(
-                            Conversation.last_customer_at.is_(None),
-                            Conversation.last_customer_at <= Conversation.last_bot_at,
-                        ),
-                    )
-                )
-            )
+            (await s.execute(select(Conversation.id).where(followup.reminder_due_sql(cutoff))))
             .scalars()
             .all()
         )
-    sent = 0
-    for cid in ids:
-        sent += await svc.remind(cid)
-    return sent
+    return sum([await svc.remind(cid, cutoff) for cid in ids])
 
 
 async def close_silent(svc: ConversationService, settings: Settings) -> int:
     """Reminded, and still no answer `reminder_delay` after our last message -> desk queue."""
     cutoff = clock.now() - dt.timedelta(seconds=settings.reminder_delay_seconds)
-    skip = list(TERMINAL_STATES | {ConvState.HUMAN, ConvState.EXECUTING})
     async with svc.sm() as s:
-        ids = (
-            (
-                await s.execute(
-                    select(Conversation.id).where(
-                        Conversation.state.not_in(skip),
-                        Conversation.reminder_sent_at.is_not(None),
-                        Conversation.last_bot_at < cutoff,
-                        or_(
-                            Conversation.last_customer_at.is_(None),
-                            and_(
-                                Conversation.last_customer_at <= Conversation.last_bot_at,
-                                Conversation.last_customer_at < cutoff,
-                            ),
-                        ),
-                    )
-                )
-            )
-            .scalars()
-            .all()
-        )
-    closed = 0
-    for cid in ids:
-        closed += await svc.close_no_reply(cid)
-    return closed
+        ids = (await s.execute(select(Conversation.id).where(followup.silent_sql(cutoff)))).scalars().all()
+    return sum([await svc.close_no_reply(cid, cutoff) for cid in ids])
 
 
 async def tick(svc: ConversationService, settings: Settings, *, poll: bool) -> dict[str, int]:

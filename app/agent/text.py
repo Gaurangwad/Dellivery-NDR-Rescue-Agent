@@ -340,11 +340,11 @@ def detect_language(text: str, previous: str | None = None) -> LangGuess:
         return LangGuess("en", "latin", True)
     # No signal ("STOP", "ok", "400021"): keep the conversation's language.
     if previous in LANGS:
-        return LangGuess(previous, _script_for(previous), False)
+        return LangGuess(previous, script_for(previous), False)
     return LangGuess("en", "latin", False)
 
 
-def _script_for(lang: str) -> str:
+def script_for(lang: str) -> str:
     return {"hi": "devanagari", "ta": "tamil"}.get(lang, "latin")
 
 
@@ -360,13 +360,6 @@ def last_pos(norm: str, phrases: Iterable[str]) -> int:
         for m in _phrase_re(p).finditer(norm):
             best = max(best, m.start())
     return best
-
-
-def find_any(norm: str, phrases: Iterable[str]) -> str | None:
-    for p in phrases:
-        if _phrase_re(p).search(norm):
-            return p
-    return None
 
 
 _RE_CACHE: dict[str, re.Pattern[str]] = {}

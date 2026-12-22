@@ -89,6 +89,3 @@ export function Stat({ label, value, hint, tone }: { label: string; value: React
   )
 }
 
-export const pct = (v: number | null | undefined) => (v == null ? '–' : `${(v * 100).toFixed(v < 0.1 && v > 0 ? 1 : 0)}%`)
-export const dur = (s: number | null | undefined) =>
-  s == null ? '–' : s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`

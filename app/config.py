@@ -89,9 +89,19 @@ class Settings(BaseSettings):
     )
 
     @model_validator(mode="after")
-    def _demo_key(self) -> Settings:
-        if self.tms_fake and self.app_env == "prod":
-            raise ValueError("TMS_FAKE is for demos and tests; it cannot be on when APP_ENV=prod")
+    def _checks(self) -> Settings:
+        if self.app_env == "prod":
+            problems = []
+            if self.tms_fake:
+                problems.append("TMS_FAKE must be off")
+            if not self.pii_encryption_key:
+                problems.append("PII_ENCRYPTION_KEY must be set")
+            if len(self.console_token) < 16:
+                problems.append("CONSOLE_TOKEN must be set (16+ characters)")
+            if self.tms_webhook_token and len(self.tms_webhook_token) < 16:
+                problems.append("TMS_WEBHOOK_TOKEN must be 16+ characters")
+            if problems:
+                raise ValueError("APP_ENV=prod: " + "; ".join(problems))
         if self.tms_fake and not self.tms_api_key:
             self.tms_api_key = DEMO_TMS_KEY
         return self

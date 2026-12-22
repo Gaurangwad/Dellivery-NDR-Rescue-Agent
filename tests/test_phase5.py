@@ -319,3 +319,70 @@ async def test_ui_fallback_keeps_api_errors(tmp_path: Path, monkeypatch: pytest.
         assert (await c.get("/api/nope")).status_code == 404
         assert (await c.post("/api/eval/conversations", json={})).status_code in (404, 405)
         assert (await c.post("/console")).status_code == 404  # only GETs get the page
+
+
+# ---------------------------------------------------------------------- races and deferred writes
+
+
+async def test_reply_between_scan_and_send_wins(svc: ConversationService, fake: FakeTMS) -> None:
+    shp = fake.add_shipment()
+    cid, _ = await svc.start(shp.awb, KEY)
+    at(4.1)
+    cutoff = clock.now() - dt.timedelta(hours=4)  # what the scheduler computed before the reply
+    await svc.message(cid, "tomorrow")  # customer and bot speak after the scan
+    assert await svc.remind(cid, cutoff) is False
+    at(9)
+    assert await svc.close_no_reply(cid, cutoff) is False
+
+
+async def test_deferred_write_is_finished_and_told_to_customer(
+    sm: async_sessionmaker[AsyncSession], fake: FakeTMS, svc: ConversationService
+) -> None:
+    from app.tms.drainer import drain_once
+
+    shp = fake.add_shipment()
+    cid, _ = await svc.start(shp.awb, KEY)
+    await svc.message(cid, "tomorrow evening")
+    fake.p_500 = 1.0  # the TMS is down while the customer confirms
+    await svc.message(cid, "yes")
+    c = await conv(sm, cid)
+    assert c.state == ConvState.EXECUTING
+    fake.p_500 = 0.0
+    at(1)
+
+    async def key(_row: object) -> str:
+        return KEY
+
+    await drain_once(sm, key, client_factory=svc.client_factory, min_age_s=0, on_settled=svc.resume)
+    c = await conv(sm, cid)
+    assert c.state == ConvState.RESOLVED and c.outcome == "reattempt"
+    assert fake.shipments[shp.awb].next_attempt == {"date": "2026-12-22", "slot": "evening"}
+    async with sm() as s:
+        last = (
+            (
+                await s.execute(
+                    select(Message).where(Message.conversation_id == cid).order_by(Message.seq.desc())
+                )
+            )
+            .scalars()
+            .first()
+        )
+    assert last is not None and last.sender == "bot"  # the customer heard it is booked
+
+
+async def test_metrics_count_a_message_after_stop(
+    api: httpx.AsyncClient, svc: ConversationService, fake: FakeTMS, sm: async_sessionmaker[AsyncSession]
+) -> None:
+    shp = fake.add_shipment()
+    cid, _ = await svc.start(shp.awb, KEY)
+    await svc.message(cid, "STOP")
+    at(1)
+    async with sm() as s:  # simulate a bug: something messages them anyway
+        s.add(
+            Message(
+                conversation_id=cid, seq=99, direction="out", sender="bot", text_enc="hi", masked_text="hi"
+            )
+        )
+        await s.commit()
+    m = (await api.get("/api/console/metrics")).json()
+    assert m["safety"]["messages_after_opt_out"] == 1

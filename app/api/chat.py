@@ -14,21 +14,18 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from app.agent.brands import policy_for
-from app.agent.service import ConversationService, NotFound
+from app.agent.service import NotFound
+from app.api.deps import service
 from app.api.sse import stream
 from app.bus import conv_topic
 from app.models import Conversation, ConvState, Message, Shipment
+from app.security import chat_messages
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 
 
 class SendIn(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
-
-
-def _svc(request: Request) -> ConversationService:
-    svc: ConversationService = request.app.state.service
-    return svc
 
 
 def _msg(m: Message) -> dict[str, Any]:
@@ -43,7 +40,7 @@ def _msg(m: Message) -> dict[str, Any]:
 
 @router.get("/{conversation_id}")
 async def get_chat(conversation_id: str, request: Request) -> dict[str, Any]:
-    svc = _svc(request)
+    svc = service(request)
     async with svc.sm() as s:
         conv = await s.get(Conversation, conversation_id)
         if conv is None:
@@ -81,8 +78,9 @@ async def get_chat(conversation_id: str, request: Request) -> dict[str, Any]:
 
 @router.post("/{conversation_id}/messages")
 async def send(conversation_id: str, body: SendIn, request: Request) -> dict[str, Any]:
+    chat_messages.check(conversation_id)
     try:
-        replies = await _svc(request).message(conversation_id, body.text)
+        replies = await service(request).message(conversation_id, body.text)
     except NotFound as exc:
         raise HTTPException(404, "conversation not found") from exc
     return {"messages": [{"text": r.text} for r in replies]}
@@ -90,7 +88,7 @@ async def send(conversation_id: str, body: SendIn, request: Request) -> dict[str
 
 @router.get("/{conversation_id}/events")
 async def events(conversation_id: str, request: Request) -> StreamingResponse:
-    svc = _svc(request)
+    svc = service(request)
     async with svc.sm() as s:
         if await s.get(Conversation, conversation_id) is None:
             raise HTTPException(404, "conversation not found")

@@ -11,12 +11,14 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from app.agent.service import ConversationService
 from app.config import get_settings
 from app.ingest import from_webhook
+from app.security import webhook_calls
 
 router = APIRouter(prefix="/api/tms", tags=["tms"])
 
 
 @router.post("/webhook/{token}", status_code=202)
 async def webhook(token: str, request: Request, background: BackgroundTasks) -> dict[str, Any]:
+    webhook_calls.check("tms")
     s = get_settings()
     if not s.tms_webhook_token or not hmac.compare_digest(token.encode(), s.tms_webhook_token.encode()):
         raise HTTPException(404, "not found")

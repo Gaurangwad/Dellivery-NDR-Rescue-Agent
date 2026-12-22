@@ -163,13 +163,45 @@ class Engine:
         self.actions = actions
         self.now = now_ist
         self.today = now_ist.date()
+        self._days_cache: list[dt.date] | None = None
         self.llm = llm
         self.nlg = nlg and llm is not None
 
     # ------------------------------------------------------------------ helpers
 
     def _days(self) -> list[dt.date]:
-        return [d for d in bookable_days(self.now, self.policy.reattempt_days) if self._slots(d)]
+        """Bookable days. `now` is fixed for the engine's life, so this is computed once."""
+        if self._days_cache is None:
+            self._days_cache = [
+                d for d in bookable_days(self.now, self.policy.reattempt_days) if self._slots(d)
+            ]
+        return self._days_cache
+
+    @property
+    def _cod_key(self) -> str:
+        return "cod_options" if self.policy.allow_prepaid else "cod_options_noprepaid"
+
+    def _booking(self, iso_date: str, slot: str, lang: str) -> dict[str, str]:
+        """Template values for a booked/proposed date and slot."""
+        return {
+            "date": date_label(dt.date.fromisoformat(iso_date), lang, self.today),
+            "slot": SLOT_LABEL[lang][slot],
+        }
+
+    def _summary(self, ctx: dict[str, Any], p: dict[str, Any], lang: str) -> dict[str, Any]:
+        """Date, slot and address of a pending action, for the read-back and the confirmation."""
+        extra: dict[str, Any] = {}
+        if p.get("date"):
+            extra.update(self._booking(p["date"], p["slot"], lang))
+        if "address" in p.get("steps", []):
+            sec = self._secure(ctx)
+            extra["address"] = format_address(
+                sec.get("line1") or self.s.line1,
+                sec.get("landmark") or None,
+                self.s.city,
+                p.get("pincode") or self.s.pincode,
+            )
+        return extra
 
     def _slots(self, day: dt.date) -> list[str]:
         return [x for x in open_slots(day, self.now) if x in self.policy.allowed_slots]
@@ -223,7 +255,6 @@ class Engine:
 
     def opening(self) -> Turn:
         lang = self.s.preferred_language if self.s.preferred_language in LANGS else "en"
-        lang = lang or "en"
         flow = flow_for(self.s.reason_code, self.s.courier_remark)
         ctx: dict[str, Any] = {"flow": flow, "expect": _OPEN_EXPECT[flow], "unclear": 0, "done": []}
         turn = Turn(state=ConvState.OPENED, ctx=ctx, lang=lang)
@@ -237,8 +268,7 @@ class Engine:
             ctx["addr_issue"] = issue
             extra["why"] = "" if issue == "unknown" else render(f"why_{issue}", lang)
         if flow == "cod_not_ready":
-            key = "cod_options" if self.policy.allow_prepaid else "cod_options_noprepaid"
-            extra["cod_options"] = self._t(key, lang)
+            extra["cod_options"] = self._t(self._cod_key, lang)
         turn.say(self._t(_OPENING[flow], lang, **extra))
         turn.event("conversation.opened", flow=flow, lang=lang)
         return turn
@@ -247,6 +277,17 @@ class Engine:
         turn = Turn(state=state, ctx=dict(ctx), lang=lang)
         turn.say(self._t("reminder", lang, next=self._next(turn)))
         turn.event("reminder.sent")
+        return turn
+
+    async def resume(self, state: str, ctx: dict[str, Any], lang: str) -> Turn:
+        """A deferred write settled in the background: finish what the customer is waiting on.
+        Confirmed steps come back `already`; a failed one goes to the desk as usual."""
+        turn = Turn(state=state, ctx=json.loads(json.dumps(ctx)), lang=lang)
+        if state == ConvState.EXECUTING and turn.ctx.get("pending"):
+            await self._execute(turn)
+            if turn.state == ConvState.EXECUTING:  # still not settled: nothing new to say
+                turn.replies.clear()
+                turn.sources.clear()
         return turn
 
     # ------------------------------------------------------------------ one message
@@ -372,8 +413,7 @@ class Engine:
             return
         if u.intent == nlu.CASH_ISSUE:
             ctx["expect"] = "cod_choice"
-            key = "cod_options" if self.policy.allow_prepaid else "cod_options_noprepaid"
-            turn.say(self._t(key, lang))
+            turn.say(self._t(self._cod_key, lang))
             return
         if u.intent in (nlu.ADDRESS, nlu.LANDMARK_SKIP):
             await self._address(turn, u)
@@ -588,14 +628,8 @@ class Engine:
         if turn.state == ConvState.RESOLVED:
             booked = ctx.get("booked")
             if booked:
-                d = dt.date.fromisoformat(booked["date"])
                 turn.say(
-                    self._t(
-                        "already_booked",
-                        lang,
-                        date=date_label(d, lang, self.today),
-                        slot=SLOT_LABEL[lang][booked["slot"]],
-                    )
+                    self._t("already_booked", lang, **self._booking(booked["date"], booked["slot"], lang))
                 )
             else:
                 turn.say(self._t("thanks_ack", lang))
@@ -653,19 +687,7 @@ class Engine:
     def _readback_text(self, ctx: dict[str, Any], lang: str) -> str:
         p = ctx.get("pending") or {}
         steps = p.get("steps", [])
-        extra: dict[str, Any] = {}
-        if p.get("date"):
-            d = dt.date.fromisoformat(p["date"])
-            extra["date"] = date_label(d, lang, self.today)
-            extra["slot"] = SLOT_LABEL[lang][p["slot"]]
-        if "address" in steps:
-            sec = self._secure(ctx)
-            extra["address"] = format_address(
-                sec.get("line1") or self.s.line1,
-                sec.get("landmark") or None,
-                self.s.city,
-                p.get("pincode") or self.s.pincode,
-            )
+        extra = self._summary(ctx, p, lang)
         if steps == ["rto"]:
             if p.get("rto_reason") == "customer_not_ordered":
                 return self._t("readback_rto_not_ordered", lang)
@@ -774,21 +796,11 @@ class Engine:
         for s in steps:
             if s not in done:
                 done.append(s)
+        extra = self._summary(ctx, p, lang)
         ctx["pending"] = None
         ctx["draft"] = {}
-        extra: dict[str, Any] = {}
         if p.get("date"):
             ctx["booked"] = {"date": p["date"], "slot": p["slot"]}
-            d = dt.date.fromisoformat(p["date"])
-            extra.update(date=date_label(d, lang, self.today), slot=SLOT_LABEL[lang][p["slot"]])
-        if "address" in steps:
-            sec = self._secure(ctx)
-            extra["address"] = format_address(
-                sec.get("line1") or self.s.line1,
-                sec.get("landmark") or None,
-                self.s.city,
-                p.get("pincode") or self.s.pincode,
-            )
         if steps == ["rto"]:
             turn.state = ConvState.RTO_CONFIRMED
             turn.outcome = "rto"
@@ -803,10 +815,9 @@ class Engine:
             if "prepaid" in steps:
                 key = "done_prepaid_and_reattempt" if link else "done_reattempt_prepaid"
                 turn.say(self._t(key, lang, link=link or "", **extra))
-            elif "address" in steps:
-                turn.outcome = "address_updated"
-                turn.say(self._t("done_reattempt_prepaid" if prepaid else "done_reattempt", lang, **extra))
             else:
+                if "address" in steps:
+                    turn.outcome = "address_updated"
                 turn.say(self._t("done_reattempt_prepaid" if prepaid else "done_reattempt", lang, **extra))
             return
         if steps == ["address"]:
@@ -837,8 +848,7 @@ class Engine:
         if expect == "still_want":
             return self._t("ask_still_want", lang)
         if expect == "cod_choice":
-            key = "cod_options" if self.policy.allow_prepaid else "cod_options_noprepaid"
-            return self._t(key, lang)
+            return self._t(self._cod_key, lang)
         if expect == "optout_confirm":
             return self._t("optout_confirm_q", lang)
         if expect == "slot" and (ctx.get("draft") or {}).get("date"):
@@ -846,10 +856,7 @@ class Engine:
             return self._t("ask_slot", lang, date=date_label(d, lang, self.today))
         if turn.state == ConvState.RESOLVED and ctx.get("booked"):
             b = ctx["booked"]
-            d = dt.date.fromisoformat(b["date"])
-            return self._t(
-                "already_booked", lang, date=date_label(d, lang, self.today), slot=SLOT_LABEL[lang][b["slot"]]
-            )
+            return self._t("already_booked", lang, **self._booking(b["date"], b["slot"], lang))
         return self._t("ask_date_slot", lang)
 
     async def _say_soft(self, turn: Turn, key: str, u: nlu.Nlu, **extra: Any) -> None:

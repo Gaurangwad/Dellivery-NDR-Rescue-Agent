@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import './index.css'
 import Chat from './pages/Chat'
-import Console from './pages/Console'
+import Console from './pages/console/Layout'
 import Home from './pages/Home'
 
 createRoot(document.getElementById('root')!).render(

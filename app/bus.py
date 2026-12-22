@@ -45,6 +45,3 @@ class Bus:
             self._subs[topic].discard(q)
             if not self._subs[topic]:
                 del self._subs[topic]
-
-    def subscribers(self, topic: str) -> int:
-        return len(self._subs.get(topic, ()))

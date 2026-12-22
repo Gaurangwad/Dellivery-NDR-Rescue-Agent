@@ -88,10 +88,10 @@ class Shipment(Base):
     __table_args__ = (UniqueConstraint("awb", "ndr_id", name="uq_shipment_awb_ndr"),)
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
-    tenant_fp: Mapped[str] = mapped_column(String(16), index=True)
-    awb: Mapped[str] = mapped_column(String(64), index=True)
+    tenant_fp: Mapped[str] = mapped_column(String(16))
+    awb: Mapped[str] = mapped_column(String(64))
     ndr_id: Mapped[str] = mapped_column(String(64))
-    brand: Mapped[str] = mapped_column(String(128), index=True)
+    brand: Mapped[str] = mapped_column(String(128))
     reason_code: Mapped[str] = mapped_column(String(64), index=True)
     courier_remark: Mapped[str] = mapped_column(String(256), default="")
     attempt_no: Mapped[int] = mapped_column(Integer, default=1)
@@ -125,7 +125,7 @@ class Conversation(Base):
     tms_api_key_enc: Mapped[str | None] = mapped_column(EncryptedString)  # per-conversation key (eval hooks)
     brand: Mapped[str] = mapped_column(String(128), index=True)
     flow: Mapped[str] = mapped_column(String(32))
-    state: Mapped[str] = mapped_column(String(24), default=ConvState.OPENED, index=True)
+    state: Mapped[str] = mapped_column(String(24), default=ConvState.OPENED)
     state_before_human: Mapped[str | None] = mapped_column(String(24))
     language: Mapped[str] = mapped_column(String(16), default="en")
     script: Mapped[str] = mapped_column(String(16), default="latin")
@@ -143,7 +143,9 @@ class Conversation(Base):
     last_bot_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
     resolved_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
-    updated_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+    updated_at: Mapped[dt.datetime] = mapped_column(
+        DateTime(timezone=True), default=_now, onupdate=_now, index=True
+    )
     version: Mapped[int] = mapped_column(Integer, default=0)
 
     shipment: Mapped[Shipment] = relationship(back_populates="conversations")
@@ -155,7 +157,7 @@ class Message(Base):
     __table_args__ = (UniqueConstraint("conversation_id", "seq", name="uq_message_seq"),)
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
-    conversation_id: Mapped[str] = mapped_column(ForeignKey("conversations.id"), index=True)
+    conversation_id: Mapped[str] = mapped_column(ForeignKey("conversations.id"))
     seq: Mapped[int] = mapped_column(Integer)
     direction: Mapped[str] = mapped_column(String(4))  # in | out
     sender: Mapped[str] = mapped_column(String(16))  # customer | bot | agent | system
@@ -177,9 +179,9 @@ class Event(Base):
     __table_args__ = (Index("ix_event_conv_ts", "conversation_id", "ts"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    conversation_id: Mapped[str | None] = mapped_column(String(32), index=True)
-    awb: Mapped[str | None] = mapped_column(String(64), index=True)
-    type: Mapped[str] = mapped_column(String(48), index=True)
+    conversation_id: Mapped[str | None] = mapped_column(String(32))
+    awb: Mapped[str | None] = mapped_column(String(64))
+    type: Mapped[str] = mapped_column(String(48))
     payload: Mapped[dict[str, Any]] = mapped_column(default=dict)
     ts: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
@@ -193,7 +195,7 @@ class Outbox(Base):
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
     conversation_id: Mapped[str | None] = mapped_column(String(32), index=True)
     tenant_fp: Mapped[str] = mapped_column(String(16))
-    awb: Mapped[str] = mapped_column(String(64), index=True)
+    awb: Mapped[str] = mapped_column(String(64))
     action: Mapped[str] = mapped_column(String(24))
     payload_enc: Mapped[str] = mapped_column(
         EncryptedString
@@ -215,9 +217,9 @@ class TmsCall(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     tenant_fp: Mapped[str] = mapped_column(String(16))
-    outbox_id: Mapped[str | None] = mapped_column(String(32), index=True)
+    outbox_id: Mapped[str | None] = mapped_column(String(32))
     conversation_id: Mapped[str | None] = mapped_column(String(32), index=True)
-    awb: Mapped[str | None] = mapped_column(String(64), index=True)
+    awb: Mapped[str | None] = mapped_column(String(64))
     method: Mapped[str] = mapped_column(String(8))
     path: Mapped[str] = mapped_column(String(256))
     status: Mapped[int | None] = mapped_column(Integer)

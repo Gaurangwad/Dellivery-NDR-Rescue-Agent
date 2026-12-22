@@ -53,6 +53,8 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci --no-audit --no-fund
+      - name: Lint (oxlint)
+        run: npm run lint
       - name: Type check and build (tsc + vite)
         run: npm run build
 

@@ -20,6 +20,7 @@ from app import db, scheduler
 from app.agent.llm import llm_problem
 from app.agent.service import ConversationService
 from app.config import get_settings
+from app.security import SecurityHeaders
 from app.tms import client as tms_client
 from app.tms.drainer import conversation_key_resolver, run_forever
 from app.tms.recorder import db_observer
@@ -46,7 +47,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.service = ConversationService.from_settings(sm, settings)
     tasks = [
         asyncio.create_task(
-            run_forever(sm, conversation_key_resolver(sm, settings.tms_api_key)), name="outbox-drainer"
+            run_forever(
+                sm,
+                conversation_key_resolver(sm, settings.tms_api_key),
+                on_settled=app.state.service.resume,
+            ),
+            name="outbox-drainer",
         )
     ]
     if settings.scheduler_enabled:
@@ -73,9 +79,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 def create_app() -> FastAPI:
+    settings = get_settings()
     app = FastAPI(title="Dellivery NDR Rescue Agent", version="0.1.0", lifespan=lifespan)
+    app.add_middleware(SecurityHeaders, hsts=settings.app_env == "prod")
     app.state.service = None
-    if get_settings().eval_hooks_enabled:
+    if settings.eval_hooks_enabled:
         from app.api.eval import router as eval_router
 
         app.include_router(eval_router)
@@ -88,10 +96,14 @@ def create_app() -> FastAPI:
     app.include_router(webhook_router)
 
     @app.get("/healthz")
-    async def healthz() -> dict[str, Any]:
+    async def healthz(response: Response) -> dict[str, Any]:
         s = get_settings()
+        db_ok = await db.ping()
+        if not db_ok:
+            response.status_code = 503
         return {
-            "ok": True,
+            "ok": db_ok,
+            "db": db_ok,
             "env": s.app_env,
             "eval_hooks": s.eval_hooks_enabled,
             "tms": "fake" if s.tms_fake else ("configured" if s.tms_api_key else "per-request key only"),

@@ -32,3 +32,8 @@ def freeze(at: dt.datetime | None) -> None:
     if at is not None and at.tzinfo is None:
         raise ValueError("freeze() needs an aware datetime")
     _frozen = at.astimezone(dt.UTC) if at is not None else None
+
+
+def aware(ts: dt.datetime) -> dt.datetime:
+    """SQLite hands back naive datetimes for UTC columns; make them comparable with now()."""
+    return ts if ts.tzinfo else ts.replace(tzinfo=dt.UTC)

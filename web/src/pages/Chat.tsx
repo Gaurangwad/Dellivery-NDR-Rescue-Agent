@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { ApiError, chatApi, fmtTime, useEvents, type ChatMessage, type ChatView } from '../api'
+import { chatApi } from '../api/chat'
+import { ApiError } from '../api/http'
+import type { ChatMessage, ChatView } from '../api/types'
+import { fmtTime } from '../lib/format'
+import { useEvents } from '../lib/hooks'
 
 const PLACEHOLDER: Record<string, string> = {
   en: 'Type a message',

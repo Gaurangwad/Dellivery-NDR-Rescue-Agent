@@ -289,7 +289,7 @@ async def run_suite(
             timings.append((time.perf_counter() - t0) * 1000)
             per_turn.append(replies)
             transcript += [("bot", r) for r in replies]
-        await drain_once(sm, _key_resolver, client_factory=client_factory, min_age_s=0)
+        await drain_once(sm, _key_resolver, client_factory=client_factory, min_age_s=0, on_settled=svc.resume)
         async with sm() as s:
             conv = await s.get(Conversation, cid)
             assert conv is not None
