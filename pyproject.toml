@@ -58,5 +58,5 @@ ignore = ["RUF001", "RUF002", "RUF003", "B008", "E501"]  # line length is the fo
 python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
-files = ["app"]
+files = ["app", "scripts"]
 ignore_missing_imports = true

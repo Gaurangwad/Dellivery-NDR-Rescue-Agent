@@ -319,8 +319,11 @@ class Engine:
         # "yes, return it" / "yes send the link": a yes that agrees with the pending readback
         steps = (ctx.get("pending") or {}).get("steps") or []
         if expect == "confirm" and steps and u.yes and not u.no and not u.has_timing and not u.address:
-            agrees = (steps == ["rto"] and u.intent in (nlu.REFUSE, nlu.NOT_ORDERED)) or (
-                "prepaid" in steps and u.intent in (nlu.PREPAID, nlu.CASH_ISSUE)
+            agrees = (
+                (steps == ["rto"] and u.intent in (nlu.REFUSE, nlu.NOT_ORDERED))
+                or ("prepaid" in steps and u.intent in (nlu.PREPAID, nlu.CASH_ISSUE))
+                # "haan bhejo" / "yes send it": agrees with anything but a return
+                or (steps != ["rto"] and u.intent == nlu.RESCHEDULE)
             )
             if agrees:
                 u.intent = nlu.YES

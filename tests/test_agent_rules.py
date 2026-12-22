@@ -135,3 +135,16 @@ def test_phone_number_is_not_an_address() -> None:
 )
 def test_confusion_is_not_a_no(text: str) -> None:
     assert intent(text).intent == nlu.SMALLTALK
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "I'm at work till 6, so evening on Wednesday",
+        "come after 5 pm on 23rd",
+        "kal 6 baje ke baad, shaam ko",
+    ],
+)
+def test_times_are_not_house_numbers(text: str) -> None:
+    u = intent(text)
+    assert u.intent == nlu.RESCHEDULE and u.address is None

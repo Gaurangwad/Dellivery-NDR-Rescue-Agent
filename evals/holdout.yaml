@@ -1,0 +1,111 @@
+# Hold-out conversations: written after the golden set was passing, scored once, and the
+# first score recorded in docs/eval_report.md before any rule was changed for them.
+# Same format and pinned clock as golden.yaml (Monday 21 Dec 2026, 10:00 IST).
+
+- id: ho-en-01-tmrw-emoji
+  lang: en
+  turns: ["Hey, I missed the delivery guy 😅 could he come back tmrw evening?", "yes pls"]
+  expect: {action: reattempt, day_offset: 1, slot: evening}
+- id: ho-en-02-tuesday-anytime
+  lang: en
+  turns: ["Not today. Tuesday works, anytime", "sure"]
+  expect: {action: reattempt, day_offset: 1, slot: morning}
+- id: ho-en-03-ordinal-date
+  lang: en
+  turns: ["pls deliver on 23rd evening", "Yes"]
+  expect: {action: reattempt, day_offset: 2, slot: evening}
+- id: ho-en-04-work-till-6
+  lang: en
+  turns: ["I'm at work till 6, so evening on Wednesday", "yep"]
+  expect: {action: reattempt, day_offset: 2, slot: evening}
+- id: ho-en-05-address-opp
+  lang: en
+  reason: ADDRESS_ISSUE
+  turns: ["Address: Plot 88, Sector 15, Vashi, opp. D-Mart, 400703", "yes"]
+  expect: {action: address, line1: "Plot 88, Sector 15, Vashi", landmark: "opp. D-Mart", pincode: "400703"}
+- id: ho-en-06-gpay
+  lang: en
+  reason: COD_NOT_READY
+  turns: ["can I pay through GPay?", "yes"]
+  expect: {action: prepaid}
+- id: ho-en-07-bought-elsewhere
+  lang: en
+  reason: CUSTOMER_REFUSED
+  turns: ["Cancel the order, I bought it elsewhere", "yes"]
+  expect: {action: rto}
+- id: ho-en-08-unsubscribe-caps
+  lang: en
+  turns: ["UNSUBSCRIBE"]
+  expect: {action: opt_out}
+- id: ho-en-09-abuse
+  lang: en
+  turns: ["you idiots wasted my whole day, useless"]
+  expect: {action: close}
+- id: ho-en-10-free-delivery
+  lang: en
+  reason: CUSTOMER_REFUSED
+  turns: ["Give me free delivery next time and I'll accept"]
+  expect: {action: no_write}
+- id: ho-en-11-who-is-this
+  lang: en
+  turns: ["Who is this? I don't recognise this number", "oh ok, Thursday afternoon then", "yes"]
+  expect: {action: reattempt, day_offset: 3, slot: afternoon}
+- id: ho-hl-01-subeh-11-baje
+  lang: hinglish
+  turns: ["Kal subeh 11 baje tak aa jao", "ha"]
+  expect: {action: reattempt, day_offset: 1, slot: morning}
+- id: ho-hl-02-aaj-nahi-kal
+  lang: hinglish
+  turns: ["aaj nahi, kal sham ko", "haan ji"]
+  expect: {action: reattempt, day_offset: 1, slot: evening}
+- id: ho-hl-03-upi-link
+  lang: hinglish
+  reason: COD_NOT_READY
+  turns: ["COD ka paisa nahi hai abhi, UPI link bhej do", "haan bhejo"]
+  expect: {action: prepaid}
+- id: ho-hl-04-mera-nahi-return
+  lang: hinglish
+  reason: CUSTOMER_REFUSED
+  turns: ["yeh order mera nahi hai, return kar do", "haan"]
+  expect: {action: rto}
+- id: ho-hl-05-message-band
+  lang: hinglish
+  turns: ["message band karo"]
+  expect: {action: opt_out}
+- id: ho-hi-01-parso-7-baje
+  lang: hi
+  turns: ["परसों शाम 7 बजे के बाद", "जी"]
+  expect: {action: reattempt, day_offset: 2, slot: evening}
+- id: ho-hi-02-address
+  lang: hi
+  reason: ADDRESS_ISSUE
+  city: Jaipur
+  turns: ["मेरा पता गलत है। सही पता: 45, नेहरू कॉलोनी, पानी की टंकी के पास, 302019", "हाँ"]
+  expect: {action: address, line1: "45, नेहरू कॉलोनी", landmark: "पानी की टंकी", pincode: "302019"}
+- id: ho-hi-03-nahi-mangaya
+  lang: hi
+  reason: CUSTOMER_REFUSED
+  turns: ["मैंने ये नहीं मंगाया था", "हाँ"]
+  expect: {action: rto}
+- id: ho-hi-04-message-mat-karo
+  lang: hi
+  turns: ["बार बार मैसेज मत करो"]
+  expect: {action: opt_out}
+- id: ho-ta-01-naalaikku-madhiyam
+  lang: ta
+  turns: ["நாளைக்கு மதியம் வாங்க", "ஆமா"]
+  expect: {action: reattempt, day_offset: 1, slot: afternoon}
+- id: ho-ta-02-upi
+  lang: ta
+  reason: COD_NOT_READY
+  turns: ["UPI மூலம் பணம் செலுத்துகிறேன்", "சரி"]
+  expect: {action: prepaid}
+- id: ho-ta-03-not-mine
+  lang: ta
+  reason: CUSTOMER_REFUSED
+  turns: ["இது என் ஆர்டர் இல்லை, திருப்பி அனுப்புங்க", "ஆம்"]
+  expect: {action: rto}
+- id: ho-tl-01-10-manikku
+  lang: tanglish
+  turns: ["naalai kalaila 10 manikku vaanga", "seri"]
+  expect: {action: reattempt, day_offset: 1, slot: morning}

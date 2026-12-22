@@ -247,3 +247,17 @@ async def test_start_is_idempotent(svc: ConversationService, fake: FakeTMS) -> N
     a, first = await svc.start(shp.awb, "test-key")
     b, again = await svc.start(shp.awb, "test-key")
     assert a == b and [m.text for m in first] == [m.text for m in again]
+
+
+async def test_yes_send_it_confirms_prepaid(svc: ConversationService, fake: FakeTMS) -> None:
+    awb, _, _ = await chat(
+        svc, fake, ["COD ka paisa nahi hai abhi, UPI link bhej do", "haan bhejo"], reason_code="COD_NOT_READY"
+    )
+    assert fake.shipments[awb].payment_mode == "PREPAID_PENDING"
+
+
+async def test_yes_send_it_is_not_a_yes_to_a_return(svc: ConversationService, fake: FakeTMS) -> None:
+    awb, _, _ = await chat(
+        svc, fake, ["I don't want it, return it", "yes send it"], reason_code="CUSTOMER_REFUSED"
+    )
+    assert fake.applied[(awb, "rto")] == 0

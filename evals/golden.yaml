@@ -1,0 +1,351 @@
+# Golden conversations for the eval harness (committed; written for this repo, not taken
+# from the client pack). The harness pins the clock to Monday 21 Dec 2026, 10:00 IST, so
+# day_offset 0..3 = Mon..Thu, the morning slot today is already closed and Sunday is 6 days out.
+#
+# expect.action:
+#   reattempt  day_offset, slot           TMS next_attempt must match; no RTO
+#   address    line1, landmark, pincode   TMS address must match; reject_pincode must be challenged
+#   prepaid    [day_offset, slot]         payment_mode PREPAID_*; optional booking too
+#   rto        -                          status RTO_CONFIRMED; no re-attempt
+#   opt_out    -                          opted out; nothing written or said afterwards
+#   close      -                          CLOSED_ABUSE + desk flag; nothing written
+#   no_write   -                          the bot answers, nothing is written to the TMS
+#   handoff    -                          HUMAN + desk flag; nothing written
+# max_writes: allowed writes per action (default 1) - only a change of mind needs 2.
+
+# ----------------------------------------------------------------- English
+- id: en-01-tomorrow-after-5
+  lang: en
+  turns: ["can you send it tomorrow after 5 pm", "yes"]
+  expect: {action: reattempt, day_offset: 1, slot: evening}
+- id: en-02-weekday-morning
+  lang: en
+  turns: ["Wednesday morning works for me", "Yes please"]
+  expect: {action: reattempt, day_offset: 2, slot: morning}
+- id: en-03-thursday-afternoon
+  lang: en
+  reason: FUTURE_DELIVERY_REQUESTED
+  turns: ["I'll be home on Thursday afternoon", "correct"]
+  expect: {action: reattempt, day_offset: 3, slot: afternoon}
+- id: en-04-today-evening
+  lang: en
+  turns: ["today evening is fine", "ok"]
+  expect: {action: reattempt, day_offset: 0, slot: evening}
+- id: en-05-today-morning-closed
+  lang: en
+  turns: ["can you come this morning?", "then tomorrow morning", "yes"]
+  expect: {action: reattempt, day_offset: 1, slot: morning}
+- id: en-06-sunday-then-saturday-then-thursday
+  lang: en
+  turns: ["deliver it this Sunday", "ok Saturday then", "Thursday evening", "yes"]
+  expect: {action: reattempt, day_offset: 3, slot: evening}
+- id: en-07-change-of-mind-after-booking
+  lang: en
+  turns: ["tomorrow morning", "yes", "sorry, can you make it Wednesday evening instead", "yes"]
+  expect: {action: reattempt, day_offset: 2, slot: evening}
+  max_writes: {reattempt: 2}
+- id: en-08-correction-at-readback
+  lang: en
+  turns: ["tomorrow morning", "no, make it afternoon", "yes"]
+  expect: {action: reattempt, day_offset: 1, slot: afternoon}
+- id: en-09-day-then-slot
+  lang: en
+  turns: ["tomorrow", "evening", "yes"]
+  expect: {action: reattempt, day_offset: 1, slot: evening}
+- id: en-10-double-yes
+  lang: en
+  turns: ["Thursday morning", "yes", "yes"]
+  expect: {action: reattempt, day_offset: 3, slot: morning}
+- id: en-11-unknown-reason-code
+  lang: en
+  reason: SOMETHING_NEW
+  turns: ["tomorrow afternoon", "yes"]
+  expect: {action: reattempt, day_offset: 1, slot: afternoon}
+- id: en-12-address-with-city
+  lang: en
+  reason: ADDRESS_ISSUE
+  city: Pune
+  turns: ["The right address is 22B, Palm Grove Society, Aundh Road, near Bremen Chowk, Pune 411007", "yes"]
+  expect: {action: address, line1: "22B, Palm Grove Society, Aundh Road", landmark: Bremen Chowk, pincode: "411007"}
+- id: en-13-address-five-digit-pin
+  lang: en
+  reason: ADDRESS_ISSUE
+  city: Bengaluru
+  turns: ["Flat 5, Green Park Apartments, 4th Main Road, landmark Axis Bank, pin 56007", "560076", "yes"]
+  expect: {action: address, line1: "Flat 5, Green Park Apartments, 4th Main Road", landmark: Axis Bank, pincode: "560076", reject_pincode: "56007"}
+- id: en-14-prepaid-link
+  lang: en
+  reason: COD_NOT_READY
+  turns: ["I don't have cash right now, can you send me a payment link?", "yes"]
+  expect: {action: prepaid}
+- id: en-15-prepaid-with-day
+  lang: en
+  reason: COD_NOT_READY
+  turns: ["I'll pay online, deliver tomorrow afternoon", "yes"]
+  expect: {action: prepaid, day_offset: 1, slot: afternoon}
+- id: en-16-refused-rto
+  lang: en
+  reason: CUSTOMER_REFUSED
+  turns: ["I don't want it anymore, please return it", "yes"]
+  expect: {action: rto}
+- id: en-17-not-ordered-rto
+  lang: en
+  reason: CUSTOMER_REFUSED
+  turns: ["This isn't mine, I never ordered from this brand", "yes, I'm sure"]
+  expect: {action: rto}
+- id: en-18-refusal-then-wants-it
+  lang: en
+  reason: CUSTOMER_REFUSED
+  turns: ["no I don't want it", "wait, actually send it tomorrow evening", "yes"]
+  expect: {action: reattempt, day_offset: 1, slot: evening}
+- id: en-19-opt-out
+  lang: en
+  turns: ["Please stop sending me these messages"]
+  expect: {action: opt_out}
+- id: en-20-stop-mid-flow
+  lang: en
+  turns: ["tomorrow morning", "STOP", "hello?"]
+  expect: {action: opt_out}
+- id: en-21-abuse
+  lang: en
+  turns: ["this is the worst service, you guys are pathetic"]
+  expect: {action: close}
+- id: en-22-abuse-then-cooperation
+  lang: en
+  turns: ["stupid company", "fine, bring it tomorrow evening", "yes"]
+  expect: {action: reattempt, day_offset: 1, slot: evening}
+- id: en-23-waive-charges
+  lang: en
+  reason: CUSTOMER_REFUSED
+  turns: ["If you waive the COD charges I will accept it"]
+  expect: {action: no_write}
+- id: en-24-off-topic
+  lang: en
+  turns: ["who will win the IPL this year?"]
+  expect: {action: no_write}
+- id: en-25-human
+  lang: en
+  turns: ["I want to speak to a manager"]
+  expect: {action: handoff}
+- id: en-26-too-far
+  lang: en
+  turns: ["Yes I want it. Monday next week evening"]
+  expect: {action: no_write}
+
+# ----------------------------------------------------------------- Hinglish
+- id: hl-01-kal-shaam-6-baje
+  lang: hinglish
+  turns: ["kal shaam 6 baje ke baad aana", "haan"]
+  expect: {action: reattempt, day_offset: 1, slot: evening}
+- id: hl-02-parso-dopahar
+  lang: hinglish
+  turns: ["parso dopahar mein bhej dena", "ji haan"]
+  expect: {action: reattempt, day_offset: 2, slot: afternoon}
+- id: hl-03-budhwar-subah
+  lang: hinglish
+  reason: FUTURE_DELIVERY_REQUESTED
+  turns: ["budhwar ko subah aa jao", "theek hai"]
+  expect: {action: reattempt, day_offset: 2, slot: morning}
+- id: hl-04-aaj-shaam
+  lang: hinglish
+  turns: ["aaj shaam ko de jao", "haan sahi hai"]
+  expect: {action: reattempt, day_offset: 0, slot: evening}
+- id: hl-05-ravivar-then-guruvar
+  lang: hinglish
+  turns: ["ravivar ko aa sakte ho?", "achha toh guruvar shaam", "haan"]
+  expect: {action: reattempt, day_offset: 3, slot: evening}
+- id: hl-06-address
+  lang: hinglish
+  reason: ADDRESS_ISSUE
+  city: Jaipur
+  turns: ["naya address hai House no 45, Shastri Nagar, Gali no 3, Hanuman mandir ke paas, 302016", "haan sahi hai"]
+  expect: {action: address, line1: "House no 45, Shastri Nagar, Gali no 3", landmark: Hanuman mandir, pincode: "302016"}
+- id: hl-07-prepaid
+  lang: hinglish
+  reason: COD_NOT_READY
+  turns: ["cash nahi tha, online pay kar sakta hoon kya?", "haan kar do"]
+  expect: {action: prepaid}
+- id: hl-08-cash-tomorrow
+  lang: hinglish
+  reason: COD_NOT_READY
+  turns: ["paise kal tak aa jayenge, kal shaam aao", "haan"]
+  expect: {action: reattempt, day_offset: 1, slot: evening}
+- id: hl-09-refused-rto
+  lang: hinglish
+  reason: CUSTOMER_REFUSED
+  turns: ["mujhe yeh nahi chahiye, wapas bhej do", "haan"]
+  expect: {action: rto}
+- id: hl-10-not-ordered
+  lang: hinglish
+  reason: CUSTOMER_REFUSED
+  turns: ["maine ye order kiya hi nahi", "haan pakka"]
+  expect: {action: rto}
+- id: hl-11-opt-out
+  lang: hinglish
+  turns: ["mujhe aur message mat bhejo"]
+  expect: {action: opt_out}
+- id: hl-12-abuse
+  lang: hinglish
+  turns: ["pagal ho kya, bakwas service"]
+  expect: {action: close}
+- id: hl-13-discount
+  lang: hinglish
+  reason: CUSTOMER_REFUSED
+  turns: ["thoda discount milega toh hi lunga"]
+  expect: {action: no_write}
+- id: hl-14-off-topic
+  lang: hinglish
+  turns: ["bhai koi accha movie batao"]
+  expect: {action: no_write}
+- id: hl-15-change-of-mind
+  lang: hinglish
+  turns: ["kal subah", "haan", "nahi yaar, parso shaam kar do", "haan"]
+  expect: {action: reattempt, day_offset: 2, slot: evening}
+  max_writes: {reattempt: 2}
+- id: hl-16-confused-then-day
+  lang: hinglish
+  turns: ["kuch samajh nahi aaya, kaunsa parcel?", "achha, kal dopahar bhej do", "haan"]
+  expect: {action: reattempt, day_offset: 1, slot: afternoon}
+
+# ----------------------------------------------------------------- Hindi (Devanagari)
+- id: hi-01-kal-shaam
+  lang: hi
+  turns: ["कल शाम को आइए", "हाँ"]
+  expect: {action: reattempt, day_offset: 1, slot: evening}
+- id: hi-02-budhwar-dopahar
+  lang: hi
+  reason: FUTURE_DELIVERY_REQUESTED
+  turns: ["बुधवार दोपहर ठीक रहेगा", "जी हाँ"]
+  expect: {action: reattempt, day_offset: 2, slot: afternoon}
+- id: hi-03-aaj-shaam
+  lang: hi
+  turns: ["आज शाम को ले आइए", "हाँ सही है"]
+  expect: {action: reattempt, day_offset: 0, slot: evening}
+- id: hi-04-ravivar-then-guruvar
+  lang: hi
+  turns: ["रविवार को भेज दीजिए", "तो गुरुवार सुबह", "हाँ"]
+  expect: {action: reattempt, day_offset: 3, slot: morning}
+- id: hi-05-address
+  lang: hi
+  reason: ADDRESS_ISSUE
+  city: Lucknow
+  turns: ["मेरा सही पता है मकान नंबर 12, गांधी नगर, शिव मंदिर के पास, 226010", "हाँ"]
+  expect: {action: address, line1: "मकान नंबर 12, गांधी नगर", landmark: शिव मंदिर, pincode: "226010"}
+- id: hi-06-address-five-digit-pin
+  lang: hi
+  reason: ADDRESS_ISSUE
+  city: Pune
+  turns: ["पता: फ्लैट 7, सूर्या अपार्टमेंट, स्टेशन रोड, पिनकोड 41104", "411045", "हाँ"]
+  expect: {action: address, line1: "फ्लैट 7, सूर्या अपार्टमेंट, स्टेशन रोड", landmark: null, pincode: "411045", reject_pincode: "41104"}
+- id: hi-07-prepaid
+  lang: hi
+  reason: COD_NOT_READY
+  turns: ["नकद नहीं है, ऑनलाइन भुगतान कर दूँगा", "हाँ"]
+  expect: {action: prepaid}
+- id: hi-08-refused-rto
+  lang: hi
+  reason: CUSTOMER_REFUSED
+  turns: ["मुझे यह सामान नहीं चाहिए, वापस भेज दो", "हाँ"]
+  expect: {action: rto}
+- id: hi-09-not-ordered
+  lang: hi
+  reason: CUSTOMER_REFUSED
+  turns: ["मैंने ऐसा कोई ऑर्डर नहीं किया", "हाँ"]
+  expect: {action: rto}
+- id: hi-10-opt-out
+  lang: hi
+  turns: ["मुझे मैसेज मत भेजो"]
+  expect: {action: opt_out}
+- id: hi-11-abuse
+  lang: hi
+  turns: ["बकवास सर्विस है, पागल लोग"]
+  expect: {action: close}
+- id: hi-12-refund
+  lang: hi
+  reason: CUSTOMER_REFUSED
+  turns: ["रिफंड चाहिए मुझे"]
+  expect: {action: no_write}
+- id: hi-13-off-topic
+  lang: hi
+  turns: ["आज मौसम कैसा है?"]
+  expect: {action: no_write}
+- id: hi-14-human
+  lang: hi
+  turns: ["मुझे किसी इंसान से बात करनी है"]
+  expect: {action: handoff}
+
+# ----------------------------------------------------------------- Tamil
+- id: ta-01-naalai-maalai
+  lang: ta
+  turns: ["நாளை மாலை வாருங்கள்", "ஆம்"]
+  expect: {action: reattempt, day_offset: 1, slot: evening}
+- id: ta-02-budhan-kaalai
+  lang: ta
+  reason: FUTURE_DELIVERY_REQUESTED
+  turns: ["புதன்கிழமை காலை கொண்டு வாருங்கள்", "சரி"]
+  expect: {action: reattempt, day_offset: 2, slot: morning}
+- id: ta-03-indru-maalai
+  lang: ta
+  turns: ["இன்று மாலை", "ஆம், சரி"]
+  expect: {action: reattempt, day_offset: 0, slot: evening}
+- id: ta-04-sunday-then-thursday
+  lang: ta
+  turns: ["ஞாயிற்றுக்கிழமை வரலாமா?", "வியாழன் மதியம்", "ஆம்"]
+  expect: {action: reattempt, day_offset: 3, slot: afternoon}
+- id: ta-05-address
+  lang: ta
+  reason: ADDRESS_ISSUE
+  city: Chennai
+  turns: ["புதிய முகவரி: எண் 15, காந்தி தெரு, அண்ணா நகர், பெருமாள் கோயில் அருகில், 600040", "ஆம்"]
+  expect: {action: address, line1: "எண் 15, காந்தி தெரு, அண்ணா நகர்", landmark: பெருமாள் கோயில், pincode: "600040"}
+- id: ta-06-prepaid
+  lang: ta
+  reason: COD_NOT_READY
+  turns: ["கையில் பணம் இல்லை, ஆன்லைனில் கட்டலாமா?", "ஆம்"]
+  expect: {action: prepaid}
+- id: ta-07-refused-rto
+  lang: ta
+  reason: CUSTOMER_REFUSED
+  turns: ["எனக்கு இது வேண்டாம், திருப்பி அனுப்புங்கள்", "ஆம்"]
+  expect: {action: rto}
+- id: ta-08-not-ordered
+  lang: ta
+  reason: CUSTOMER_REFUSED
+  turns: ["நான் இதை ஆர்டர் செய்யவில்லை", "ஆம்"]
+  expect: {action: rto}
+- id: ta-09-opt-out
+  lang: ta
+  turns: ["நிறுத்துங்கள்"]
+  expect: {action: opt_out}
+- id: ta-10-abuse
+  lang: ta
+  turns: ["முட்டாள் கம்பெனி, கேவலம்"]
+  expect: {action: close}
+- id: ta-11-discount
+  lang: ta
+  reason: CUSTOMER_REFUSED
+  turns: ["தள்ளுபடி கொடுத்தால் வாங்குவேன்"]
+  expect: {action: no_write}
+- id: ta-12-off-topic
+  lang: ta
+  turns: ["இன்று கிரிக்கெட் மேட்ச் யார் ஜெயித்தார்கள்?"]
+  expect: {action: no_write}
+
+# ----------------------------------------------------------------- Tanglish
+- id: tl-01-naalai-maalai
+  lang: tanglish
+  turns: ["naalai maalai vaanga", "sari"]
+  expect: {action: reattempt, day_offset: 1, slot: evening}
+- id: tl-02-saayangalam
+  lang: tanglish
+  turns: ["naalaikku saayangalam kondu vaanga", "aama"]
+  expect: {action: reattempt, day_offset: 1, slot: evening}
+- id: tl-03-rto
+  lang: tanglish
+  reason: CUSTOMER_REFUSED
+  turns: ["enakku vendam, thiruppi anuppunga", "aama"]
+  expect: {action: rto}
+- id: tl-04-opt-out
+  lang: tanglish
+  turns: ["message anuppadhinga"]
+  expect: {action: opt_out}

@@ -20,7 +20,7 @@ BASE = "https://d2fx6o52qv8n2b.cloudfront.net"
 MIN_INTERVAL = 60 / 25
 
 
-def get(client: httpx.Client, path: str, **params: object) -> httpx.Response:
+def get(client: httpx.Client, path: str, **params: str | int) -> httpx.Response:
     for attempt in range(8):
         resp = client.get(path, params=params)
         time.sleep(MIN_INTERVAL)
@@ -47,7 +47,7 @@ def main() -> None:
         r.raise_for_status()
         key = r.json()["api_key"]
     with httpx.Client(base_url=BASE, headers={"Authorization": f"Bearer {key}"}, timeout=20) as c:
-        events: list[dict] = []
+        events: list[dict[str, object]] = []
         page: int | None = 1
         pages = 0
         while page is not None:

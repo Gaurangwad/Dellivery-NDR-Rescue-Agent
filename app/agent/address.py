@@ -19,6 +19,13 @@ _PHONE_MENTION = re.compile(
     r"\s*[:\-]?\s*)?" + _PHONE.pattern,
     re.IGNORECASE,
 )
+# Numbers that are times or dates, not house numbers: "till 6", "after 5 pm", "6 baje", "23rd".
+_TIME_NUM = re.compile(
+    r"\b(?:till|until|after|before|by|at|around|from|upto|up to)\s+\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm)?\b"
+    r"|\b\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm|baje|bje|o'?clock|manikku|mani|बजे|மணி\w*)"
+    r"|\b\d{1,2}(?:st|nd|rd|th)\b",
+    re.IGNORECASE,
+)
 KNOWN_CITIES = {
     "mumbai",
     "delhi",
@@ -47,14 +54,18 @@ _LEAD = [
     r"(?:(?:it\s+is|it's|the\s+correct\s+(?:one|address)\s+is|correct\s+(?:one|address)\s*(?:is)?)\s*[:\-]?)?",
     r"ghar\s+ka\s+(?:number|no\.?)\s+(?:missing|nahi)\s+(?:tha|hai)\.?",
     r"(?:mera\s+)?(?:naya|sahi|pura|poora)\s+(?:address|pata)\s*(?:hai|ye\s+hai|yeh\s+hai)?\s*[:\-]?",
-    r"(?:my\s+)?(?:new|correct|full|complete|updated)\s+address\s*(?:is)?\s*[:\-]?",
-    r"(?:my\s+)?address\s*(?:is|:|-)\s*",
+    r"(?:the\s+|my\s+)?(?:new|correct|right|actual|exact|proper|full|complete|updated)\s+address\s*(?:is)?\s*[:\-]?",
+    r"(?:the\s+|my\s+)?address\s*(?:is|:|-)\s*",
     r"(?:please\s+)?(?:deliver|send\s+it|ship)\s+(?:it\s+)?to\b\s*[:\-]?",
     r"पता\s+(?:गलत|ग़लत)\s+(?:है|था)\s*[।.]?",
     r"(?:मेरा\s+)?(?:नया|सही|पूरा)\s+पता\s*(?:है|यह\s+है)?\s*[:\-]?",
     r"முகவரி\s+(?:தவறு|தப்பு|சரியில்லை)\s*\.?",
     r"(?:என்\s+)?(?:புதிய|சரியான|முழு)\s+முகவரி\s*[:\-]?",
     r"mugavari\s+(?:thappu|thavaru|sariyilla)\s*\.?",
+    # generic "address:" leads last, so the specific ones above take their adjectives with them
+    r"(?:mera\s+)?pata\s*(?:hai)?\s*[:\-]",
+    r"(?:मेरा\s+)?पता\s*(?:है)?\s*[:\-]",
+    r"(?:என்\s+)?முகவரி\s*[:\-]",
 ]
 _LEAD_RX = [re.compile(p, re.IGNORECASE) for p in _LEAD]
 # Conversational openers in front of an address ("ok, it's ...", "here is ..."). Stripped, but
@@ -157,7 +168,8 @@ def parse_address(raw: str, *, expecting: bool = False) -> AddressParts | None:
 
     line1 = ", ".join(line_parts).strip() or None
     has_shape = line1 is not None and (
-        bool(_ADDR_HINT.search(line1)) or (len(line_parts) >= 2 and any(c.isdigit() for c in line1))
+        bool(_ADDR_HINT.search(line1))
+        or (len(line_parts) >= 2 and any(c.isdigit() for c in _TIME_NUM.sub(" ", line1)))
     )
     if lead or (has_shape and (parts.pincode or parts.bad_pincode or parts.landmark or len(line_parts) >= 2)):
         parts.line1 = line1

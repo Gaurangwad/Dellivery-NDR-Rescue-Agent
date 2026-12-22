@@ -30,7 +30,7 @@ migrate:
 	$(PY) -m alembic upgrade head
 
 eval:
-	$(PY) -m scripts.run_eval
+	$(PY) -m scripts.run_eval $(ARGS)
 
 probe:
 	$(PY) scripts/probe_tms.py

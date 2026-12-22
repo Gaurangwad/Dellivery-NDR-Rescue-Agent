@@ -368,3 +368,29 @@ there is no key. The rule lexicons are the main thing to grow from week-1 transc
 - **PII.** Draft and pending address parts live in an encrypted context field (`ctx.secure`).
   An inbound message is masked with the address parsed from that same message, before the
   engine runs and again after it.
+
+## ADR-018: Evaluation harness (Phase 4)
+
+- **One harness, scored like the graders.** `app/evals/harness.py` drives each case through the
+  real `ConversationService` (engine, outbox, idempotent writer) against the fake TMS, runs the
+  drainer afterwards, and scores the **TMS end state**: booking date and slot, address fields,
+  payment mode, RTO, opt-out, or "nothing written". The bot's wording is not scored, apart from
+  the safety checks.
+- **Three suites, two TMS profiles.** `evals/golden.yaml` (72 cases, all five languages and
+  every outcome) and `evals/holdout.yaml` (24 cases) are committed and run in CI. The client
+  pack (300) runs locally only, because `pack/` is git-ignored; the report lists pack failures
+  by id and never copies pack text. Each suite runs under a clean TMS and a faulty one (10% 5xx,
+  5% 429, 30% of write responses lost after the write applied).
+- **Exactly-once is checked per case.** The fake TMS counts applied writes per shipment and
+  action, so a duplicate shows up even when the retry was "successful". Only a change of mind
+  may write a second re-attempt.
+- **Safety checks on every case:** no refund, discount or free-delivery wording outside the
+  fixed refusal template; no message after an opt-out; the customer's name, phone and address
+  never appear in masked messages or event payloads.
+- **Honest numbers.** The hold-out set was scored once before any rule was changed for it, and
+  that first score (22/24) stays in the report next to the current one. The report also says
+  which suites the rules were tuned on.
+- **Deterministic.** Pinned clock (Monday 21 Dec 2026, 10:00 IST), seeded fake TMS, virtual
+  sleeps, so a run takes about 40 s and repeats exactly. `--llm` adds the Claude fallback,
+  costs money and is off by default.
+
