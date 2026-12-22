@@ -96,9 +96,9 @@ class ConversationService:
     ) -> ConversationService:
         s = settings or get_settings()
         svc = cls(sm, settings=s)
-        if s.llm_enabled and s.anthropic_api_key:
+        if s.llm_enabled and (s.anthropic_api_key or s.llm_use_profile):
             svc.llm = AnthropicProvider(
-                s.anthropic_api_key,
+                s.anthropic_api_key or None,
                 model_nlu=s.llm_model_nlu,
                 model_nlg=s.llm_model_nlg,
                 timeout_s=s.llm_timeout_s,

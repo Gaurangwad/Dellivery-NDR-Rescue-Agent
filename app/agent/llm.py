@@ -122,7 +122,7 @@ class NullProvider:
 class AnthropicProvider:
     def __init__(
         self,
-        api_key: str,
+        api_key: str | None,
         *,
         model_nlu: str,
         model_nlg: str,
@@ -132,7 +132,11 @@ class AnthropicProvider:
     ) -> None:
         import anthropic
 
-        self._client = anthropic.AsyncAnthropic(api_key=api_key, timeout=timeout_s, max_retries=1)
+        # No key: the SDK falls back to its own credential chain (e.g. an `ant auth login` profile).
+        if api_key:
+            self._client = anthropic.AsyncAnthropic(api_key=api_key, timeout=timeout_s, max_retries=1)
+        else:
+            self._client = anthropic.AsyncAnthropic(timeout=timeout_s, max_retries=1)
         self.model_nlu, self.model_nlg = model_nlu, model_nlg
         self.sink = sink
         self.nlg_enabled = nlg_enabled

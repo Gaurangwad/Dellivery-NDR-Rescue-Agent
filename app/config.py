@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     reminder_delay_seconds: int = Field(4 * 3600, description="No-reply delay before the single reminder")
     llm_enabled: bool = Field(True, description="False = templates only (the bot must still work)")
     anthropic_api_key: str = ""
+    llm_use_profile: bool = Field(
+        False, description="No key: use the SDK's own credentials (local `ant auth login`; never on a server)"
+    )
     llm_model_nlu: str = "claude-opus-5-5"
     llm_model_nlg: str = "claude-opus-5-5"
     llm_nlg_enabled: bool = Field(True, description="Let the LLM phrase non-transactional replies (guarded)")

@@ -184,6 +184,8 @@ def understand_rules(text: str, *, today: dt.date, expect: str | None, prev_lang
         nlu.intent = HUMAN
     elif nlu.cash_issue:
         nlu.intent = CASH_ISSUE
+    elif rules.is_confused(n) and not pure:
+        nlu.intent = SMALLTALK
     elif pure:
         nlu.intent = YES
     elif no and not yes and len(n.split()) <= 4:

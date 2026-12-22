@@ -64,7 +64,7 @@ def create_app() -> FastAPI:
             "ok": True,
             "env": s.app_env,
             "eval_hooks": s.eval_hooks_enabled,
-            "llm": s.llm_enabled and bool(s.anthropic_api_key),
+            "llm": s.llm_enabled and bool(s.anthropic_api_key or s.llm_use_profile),
         }
 
     return app

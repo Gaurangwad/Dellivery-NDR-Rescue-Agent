@@ -612,6 +612,30 @@ def is_thanks(norm: str) -> bool:
     return has_any(norm, _THANKS)
 
 
+_CONFUSED = (
+    "didn't understand",
+    "dont understand",
+    "don't understand",
+    "didnt understand",
+    "not clear",
+    "what do you mean",
+    "samajh nahi aaya",
+    "samajh nahi aya",
+    "samjha nahi",
+    "samjhi nahi",
+    "समझ नहीं आया",
+    "समझ नहीं",
+    "புரியவில்லை",
+    "புரியல",
+    "puriyala",
+    "puriyavillai",
+)
+
+
+def is_confused(norm: str) -> bool:
+    return has_any(norm, _CONFUSED)
+
+
 def asks_about_order(norm: str) -> bool:
     return has_any(norm, _QUESTION_ORDER)
 

@@ -11,8 +11,14 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from app.agent.pii import _PHONE
 from app.agent.text import normalize
 
+_PHONE_MENTION = re.compile(
+    r"(?:\b(?:call|ring|whatsapp|contact|phone|mobile|mob|ph|number|no)\b\.?(?:\s+(?:me|us|on|at|is|no|number))*"
+    r"\s*[:\-]?\s*)?" + _PHONE.pattern,
+    re.IGNORECASE,
+)
 KNOWN_CITIES = {
     "mumbai",
     "delhi",
@@ -115,7 +121,7 @@ def parse_address(raw: str, *, expecting: bool = False) -> AddressParts | None:
 
     `expecting`: the bot just asked for an address/pincode, so weaker signals count.
     """
-    text = raw.strip()
+    text = _PHONE_MENTION.sub(" ", raw).strip()  # a phone number is never part of an address
     body, lead = _strip_lead(text)
     segs = [s.strip(" .।") for s in re.split(r"[,\n;]+", body) if s.strip(" .।")]
     parts = AddressParts(lead_phrase=lead)

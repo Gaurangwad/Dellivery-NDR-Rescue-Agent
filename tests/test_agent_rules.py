@@ -122,3 +122,16 @@ def test_five_digit_pincode_is_flagged() -> None:
 )
 def test_language(text: str, lang: str) -> None:
     assert detect_language(text, None).lang == lang
+
+
+def test_phone_number_is_not_an_address() -> None:
+    assert intent("my number is 9876543210, ring me when you're close").intent != nlu.ADDRESS
+    parts = parse_address("Flat 3, Lake Road, near school, 560038, call 9876543210")
+    assert parts is not None and parts.line1 == "Flat 3, Lake Road" and parts.pincode == "560038"
+
+
+@pytest.mark.parametrize(
+    "text", ["kuch samajh nahi aaya, kaunsa parcel?", "I don't understand, what is this"]
+)
+def test_confusion_is_not_a_no(text: str) -> None:
+    assert intent(text).intent == nlu.SMALLTALK
