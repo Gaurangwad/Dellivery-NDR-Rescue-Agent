@@ -65,7 +65,9 @@ async def test_live_conversation(sm: async_sessionmaker[AsyncSession]) -> None:
     from app.agent.service import ConversationService
 
     async with httpx.AsyncClient() as h:
-        key = (await h.post(f"{BASE}/v1/sandbox/tenants", json={"name": "ndr-rescue-live-conv"})).json()["api_key"]
+        key = (await h.post(f"{BASE}/v1/sandbox/tenants", json={"name": "ndr-rescue-live-conv"})).json()[
+            "api_key"
+        ]
     c = TmsClient(key, base_url=BASE)
     ndr = await c.create_sandbox_ndr("CUSTOMER_NOT_REACHABLE", "hinglish", "Live Test")
     svc = ConversationService(sm, client_factory=lambda k: c)
